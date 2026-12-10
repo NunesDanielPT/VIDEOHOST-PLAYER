@@ -86,11 +86,15 @@ public:
     bool deviceLost() const;
 
 private:
+    // Cópias GPU -> CPU sem nunca esperar: cada cópia fica num slot até a GPU a acabar.
+    // Um slot pendente nunca é reescrito (se estiverem todos à espera, salta-se a cópia),
+    // por isso a leitura avança mesmo quando a GPU vai vários frames atrasada.
     struct Readback {
-        static constexpr int kRing = 3;
+        static constexpr int kRing = 4;
         ComPtr<ID3D11Texture2D> staging[kRing];
         bool pending[kRing] = {};
-        int index = 0;
+        std::uint64_t seq[kRing] = {};
+        std::uint64_t next = 1;
         int w = 0;
         int h = 0;
     };

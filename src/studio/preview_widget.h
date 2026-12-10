@@ -23,6 +23,9 @@ public:
     }
     // Textos dos cantos ("" = escondido) e cor do tempo que falta.
     void setTimes(const QString& elapsed, const QString& remaining, const QColor& remainingColor);
+    // Com o motor ligado, um preview que deixa de chegar mantém a última imagem (com aviso)
+    // em vez de ficar preto: o atraso do preview não quer dizer que a saída caiu.
+    void setEngineConnected(bool connected);
 
 signals:
     void doubleClicked();
@@ -44,6 +47,8 @@ private:
     quint64 lastFrameNumber_ = 0;
     QImage frame_;
     bool live_ = false;
+    bool stale_ = false;
+    bool engineConnected_ = false;
 
     int canvasW_ = 1920;
     int canvasH_ = 1080;

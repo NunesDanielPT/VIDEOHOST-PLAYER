@@ -55,7 +55,7 @@ O Studio pede a lista de ecrãs ao motor (`list_displays`); se o motor estiver d
 
 ## Preview (Workspace)
 
-O motor reduz o canvas para no máximo 960×540, copia-o para a CPU de forma assíncrona (anel de 3 texturas staging, `D3D11_MAP_FLAG_DO_NOT_WAIT`, nunca espera pela GPU) e escreve-o a ~30 fps no bloco partilhado `Local\VTHOST_Preview` (`src/core/include/vthost/core/preview.h`). A sincronização é um seqlock: o motor nunca espera pelo Studio; o Studio descarta cópias apanhadas a meio. É exatamente a imagem que sai para os outputs.
+O motor reduz o canvas para no máximo 960×540, copia-o para a CPU de forma assíncrona (anel de 4 texturas staging, `D3D11_MAP_FLAG_DO_NOT_WAIT`, nunca espera pela GPU; uma cópia pendente nunca é reescrita — sem slot livre salta-se a cópia — e lê-se a mais recente já acabada, por isso o preview continua a chegar mesmo com a GPU vários frames atrasada) e escreve-o a ~30 fps no bloco partilhado `Local\VTHOST_Preview` (`src/core/include/vthost/core/preview.h`). A sincronização é um seqlock: o motor nunca espera pelo Studio; o Studio descarta cópias apanhadas a meio. É exatamente a imagem que sai para os outputs. Se o preview deixar de chegar com o motor ligado, o Studio mantém a última imagem com o aviso "Preview sem atualização" em vez de mostrar preto.
 
 ## Studio (estilo Mitti)
 

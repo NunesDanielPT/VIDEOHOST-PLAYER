@@ -633,26 +633,48 @@ bool Renderer::ensureReadback(Readback& rb, int w, int h) {
     }
     rb.w = w;
     rb.h = h;
-    rb.index = 0;
+    rb.next = 1;
     return true;
 }
 
 void Renderer::readback(Readback& rb, ID3D11Texture2D* source, const PixelSink& sink) {
-    const int write = rb.index;
-    ctx_->CopyResource(rb.staging[write].Get(), source);
-    rb.pending[write] = true;
-    rb.index = (rb.index + 1) % Readback::kRing;
-    // Lê a cópia mais antiga, se a GPU já a tiver acabado (nunca espera).
-    const int read = rb.index;
-    if (!rb.pending[read]) return;
-    D3D11_MAPPED_SUBRESOURCE m{};
-    if (FAILED(ctx_->Map(rb.staging[read].Get(), 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &m))) return;
-    try {
-        sink(static_cast<const std::uint8_t*>(m.pData), static_cast<int>(m.RowPitch), rb.w, rb.h);
-    } catch (...) {
+    // 1) Lê a cópia mais recente que a GPU já acabou (das mais antigas para as mais novas;
+    //    a GPU acaba-as por ordem, por isso a primeira que ainda não está pronta pára a procura).
+    int order[Readback::kRing];
+    int n = 0;
+    for (int i = 0; i < Readback::kRing; ++i)
+        if (rb.pending[i]) order[n++] = i;
+    std::sort(order, order + n, [&rb](int a, int b) { return rb.seq[a] < rb.seq[b]; });
+    int best = -1;
+    D3D11_MAPPED_SUBRESOURCE bestMap{};
+    for (int k = 0; k < n; ++k) {
+        const int slot = order[k];
+        D3D11_MAPPED_SUBRESOURCE m{};
+        if (FAILED(ctx_->Map(rb.staging[slot].Get(), 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &m))) break;
+        if (best >= 0) {
+            ctx_->Unmap(rb.staging[best].Get(), 0); // havia uma mais nova pronta: esta já não interessa
+            rb.pending[best] = false;
+        }
+        best = slot;
+        bestMap = m;
     }
-    ctx_->Unmap(rb.staging[read].Get(), 0);
-    rb.pending[read] = false;
+    if (best >= 0) {
+        try {
+            sink(static_cast<const std::uint8_t*>(bestMap.pData), static_cast<int>(bestMap.RowPitch), rb.w, rb.h);
+        } catch (...) {
+        }
+        ctx_->Unmap(rb.staging[best].Get(), 0);
+        rb.pending[best] = false;
+    }
+    // 2) Nova cópia num slot livre. Sem slot livre a GPU vai muito atrasada: salta esta vez
+    //    (nunca se reescreve uma cópia pendente, senão nunca se chegava a ler nenhuma).
+    for (int i = 0; i < Readback::kRing; ++i) {
+        if (rb.pending[i]) continue;
+        ctx_->CopyResource(rb.staging[i].Get(), source);
+        rb.pending[i] = true;
+        rb.seq[i] = rb.next++;
+        break;
+    }
 }
 
 void Renderer::capturePreview(const std::string& canvasId, const PixelSink& sink) {

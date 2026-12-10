@@ -1317,6 +1317,10 @@
         <translation>Sem sinal do motor</translation>
     </message>
     <message>
+        <source>Preview not updating</source>
+        <translation>Preview sem atualização</translation>
+    </message>
+    <message>
         <source>output %1 fps</source>
         <translation>saída %1 fps</translation>
     </message>

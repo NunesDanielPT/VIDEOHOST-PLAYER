@@ -87,8 +87,17 @@ void PreviewWidget::poll() {
             break;
         }
     }
+    const bool wasStale = stale_;
     live_ = lastFrame_.isValid() && lastFrame_.elapsed() < 1500;
-    if (live_ || wasLive != live_) update();
+    stale_ = !live_ && engineConnected_ && !frame_.isNull() && lastFrame_.isValid() && lastFrame_.elapsed() < 30000;
+    if (live_ || wasLive != live_ || wasStale != stale_) update();
+}
+
+void PreviewWidget::setEngineConnected(bool connected) {
+    if (connected == engineConnected_) return;
+    engineConnected_ = connected;
+    if (!connected) stale_ = false;
+    update();
 }
 
 void PreviewWidget::setTimes(const QString& elapsed, const QString& remaining, const QColor& remainingColor) {
@@ -120,9 +129,25 @@ void PreviewWidget::paintEvent(QPaintEvent*) {
     p.fillRect(rect(), QColor(16, 16, 16));
     const QRectF cr = canvasRect();
     if (cr.isEmpty()) return;
-    if (live_ && !frame_.isNull()) {
+    if ((live_ || stale_) && !frame_.isNull()) {
         p.setRenderHint(QPainter::SmoothPixmapTransform);
         p.drawImage(cr, frame_);
+        if (stale_) {
+            // Última imagem recebida, com aviso discreto em baixo.
+            QFont bf = font();
+            bf.setBold(true);
+            bf.setPixelSize(12);
+            p.setFont(bf);
+            const QString txt = tr("Preview not updating");
+            const QFontMetrics bm(bf);
+            const QRectF badge(cr.center().x() - (bm.horizontalAdvance(txt) + 16) / 2.0, cr.bottom() - bm.height() - 14,
+                               bm.horizontalAdvance(txt) + 16, bm.height() + 6);
+            p.setPen(Qt::NoPen);
+            p.setBrush(QColor(0, 0, 0, 190));
+            p.drawRoundedRect(badge, 3, 3);
+            p.setPen(QColor(255, 170, 0));
+            p.drawText(badge, Qt::AlignCenter, txt);
+        }
     } else {
         p.fillRect(cr, Qt::black);
         p.setPen(QColor(120, 120, 120));

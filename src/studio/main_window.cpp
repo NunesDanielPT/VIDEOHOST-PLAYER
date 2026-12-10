@@ -308,6 +308,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     uiTimer_.setInterval(40);
     connect(&uiTimer_, &QTimer::timeout, this, [this] {
         const Countdown c = currentCountdown();
+        preview_->setEngineConnected(engine_->isConnected());
         const int idx = playingCue_;
         const Cue* q = idx >= 0 && idx < static_cast<int>(project_.cues.size()) ? &project_.cues[static_cast<std::size_t>(idx)] : nullptr;
         const double fps = q ? std::max(1.0, media_->info(qs(q->path)).fps) : 25.0;
