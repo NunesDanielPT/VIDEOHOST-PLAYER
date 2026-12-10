@@ -76,6 +76,21 @@ struct Cue {
     void clamp();
 };
 
+// Copiar definições de uma cue para outras ("colar definições"), por grupos.
+namespace CueSettings {
+enum : unsigned {
+    Geometry = 1u << 0,    // ajuste, escala, posição
+    Transitions = 1u << 1, // fade in, fade out, crossfade
+    Audio = 1u << 2,       // som on/off, volume, normalizar
+    Playback = 1u << 3,    // velocidade, repetições, pausa no início/fim, apagar no fim
+    Trim = 1u << 4,        // pontos In / Out
+    Color = 1u << 5,       // cor da cue
+    All = (1u << 6) - 1,
+};
+}
+// Nunca copia o ficheiro, nome, ID, bloco, notas, goto, miniatura nem as medições de áudio.
+void copyCueSettings(const Cue& from, Cue& to, unsigned groups);
+
 // Ganho de normalização: leva `loudness` ao alvo, limitado a ±20 dB e de forma a
 // que o pico não passe de -1 dBFS.
 double normalizationGainDb(double loudnessLufs, std::optional<double> peakDb, double targetLufs);

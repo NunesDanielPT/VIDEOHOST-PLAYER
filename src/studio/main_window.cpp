@@ -17,7 +17,9 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QCheckBox>
 #include <QClipboard>
+#include <QRadioButton>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QDialog>
@@ -630,6 +632,11 @@ void MainWindow::buildMenus() {
                                     [this] { thumbnailFromPlayhead(); })
                  << edit->addAction(tr("Replace file..."), this, [this] { replaceFile(selectedCue()); })
                  << edit->addAction(tr("Delete cue"), this, [this] { deleteCues(playlist_->selectedCues()); });
+    edit->addSeparator();
+    // Copiar as definições de uma cue e colá-las (por grupos) nas selecionadas ou em todas.
+    edit->addAction(tr("Copy settings"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C), this, [this] { copySettings(selectedCue()); });
+    editActions_ << edit->addAction(tr("Paste settings..."), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V), this,
+                                    [this] { pasteSettings(playlist_->selectedCues()); });
 
     auto* play = menuBar()->addMenu(tr("&Playback"));
     // WindowShortcut: o ESPAÇO não é roubado quando se escreve num campo de texto.
@@ -1310,6 +1317,107 @@ void MainWindow::deleteCues(const QList<int>& indices) {
     markChanged();
 }
 
+void MainWindow::copySettings(int index) {
+    if (index < 0 || index >= static_cast<int>(project_.cues.size())) return;
+    settingsClipboard_ = project_.cues[static_cast<std::size_t>(index)];
+    infoLabel_->setText(tr("Settings of \"%1\" copied. Select other cues and use Paste settings (Ctrl+Shift+V).")
+                            .arg(qs(settingsClipboard_->displayName())));
+}
+
+void MainWindow::pasteSettings(const QList<int>& selected) {
+    if (showMode_) return;
+    if (!settingsClipboard_) {
+        QMessageBox::information(this, tr("Paste settings"),
+                                 tr("First copy the settings of a cue (right-click → Copy settings, or Ctrl+Shift+C)."));
+        return;
+    }
+    const Cue src = *settingsClipboard_;
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Paste settings"));
+    auto* v = new QVBoxLayout(&dlg);
+    v->addWidget(new QLabel(tr("From: <b>%1</b>").arg(qs(src.displayName()).toHtmlEscaped()), &dlg));
+    v->addWidget(new QLabel(tr("What to paste:"), &dlg));
+    const unsigned last = QSettings().value(QStringLiteral("edit/pasteGroups"),
+                                            CueSettings::All & ~static_cast<unsigned>(CueSettings::Trim)).toUInt();
+    struct Group {
+        unsigned bit;
+        QString label;
+    };
+    const Group groups[] = {
+        {CueSettings::Geometry, tr("Geometry (fit, scale, position)")},
+        {CueSettings::Transitions, tr("Transitions (fade in, fade out, crossfade)")},
+        {CueSettings::Audio, tr("Audio (sound on / off, volume, normalize)")},
+        {CueSettings::Playback, tr("Playback (speed, repeats, pause at start / end, clear at end)")},
+        {CueSettings::Trim, tr("In / Out points (only makes sense for files of the same length)")},
+        {CueSettings::Color, tr("Color")},
+    };
+    QList<QCheckBox*> boxes;
+    for (const Group& g : groups) {
+        auto* b = new QCheckBox(g.label, &dlg);
+        b->setChecked(last & g.bit);
+        b->setProperty("bit", g.bit);
+        boxes << b;
+        v->addWidget(b);
+    }
+    auto* allRow = new QHBoxLayout;
+    auto* allBtn = new QPushButton(tr("Everything"), &dlg);
+    auto* noneBtn = new QPushButton(tr("Nothing"), &dlg);
+    connect(allBtn, &QPushButton::clicked, &dlg, [boxes] { for (auto* b : boxes) b->setChecked(true); });
+    connect(noneBtn, &QPushButton::clicked, &dlg, [boxes] { for (auto* b : boxes) b->setChecked(false); });
+    allRow->addWidget(allBtn);
+    allRow->addWidget(noneBtn);
+    allRow->addStretch();
+    v->addLayout(allRow);
+    v->addSpacing(8);
+    v->addWidget(new QLabel(tr("Paste into:"), &dlg));
+    QList<int> targets;
+    for (int i : selected)
+        if (i >= 0 && i < static_cast<int>(project_.cues.size())) targets << i;
+    auto* toSel = new QRadioButton(tr("The selected cues (%1)").arg(targets.size()), &dlg);
+    auto* toAll = new QRadioButton(tr("All the cues of the playlist (%1)").arg(project_.cues.size()), &dlg);
+    QRadioButton* toImages = nullptr;
+    int images = 0;
+    for (const Cue& q : project_.cues) images += isImagePath(q.path) ? 1 : 0;
+    toImages = new QRadioButton(tr("All the images (%1)").arg(images), &dlg);
+    QRadioButton* toVideos = new QRadioButton(tr("All the videos (%1)").arg(static_cast<int>(project_.cues.size()) - images), &dlg);
+    (targets.isEmpty() ? toAll : toSel)->setChecked(true);
+    toSel->setEnabled(!targets.isEmpty());
+    for (auto* r : {toSel, toAll, toImages, toVideos}) v->addWidget(r);
+    auto* bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    bb->button(QDialogButtonBox::Ok)->setText(tr("Paste"));
+    connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    v->addWidget(bb);
+    if (dlg.exec() != QDialog::Accepted) return;
+
+    unsigned mask = 0;
+    for (auto* b : boxes)
+        if (b->isChecked()) mask |= b->property("bit").toUInt();
+    QSettings().setValue(QStringLiteral("edit/pasteGroups"), mask);
+    if (mask == 0) return;
+    QList<int> to;
+    const int n = static_cast<int>(project_.cues.size());
+    if (toSel->isChecked()) to = targets;
+    else
+        for (int i = 0; i < n; ++i) {
+            const bool img = isImagePath(project_.cues[static_cast<std::size_t>(i)].path);
+            if (toAll->isChecked() || (toImages->isChecked() && img) || (toVideos->isChecked() && !img)) to << i;
+        }
+    int changed = 0;
+    for (int i : to) {
+        Cue& q = project_.cues[static_cast<std::size_t>(i)];
+        if (q.id == src.id) continue; // a própria cue de onde se copiou
+        copyCueSettings(src, q, mask);
+        ++changed;
+    }
+    if (changed == 0) return;
+    refreshPlaylist();
+    playlist_->selectCues(to, selectedCue());
+    updateSelection();
+    markChanged();
+    infoLabel_->setText(tr("Settings pasted into %1 cue(s). Ctrl+Z undoes.").arg(changed));
+}
+
 void MainWindow::duplicateCue(int index) {
     if (showMode_ || index < 0 || index >= static_cast<int>(project_.cues.size())) return;
     Cue copy = project_.cues[static_cast<std::size_t>(index)];
@@ -1654,6 +1762,10 @@ void MainWindow::showCueMenu(int index, const QPoint& globalPos) {
                 updateSelection();
             });
         }
+        menu.addSeparator();
+        menu.addAction(tr("Copy settings"), this, [this, index] { copySettings(index); });
+        edit << menu.addAction(many > 1 ? tr("Paste settings into these %1 videos...").arg(many) : tr("Paste settings..."), this,
+                               [this, targets] { pasteSettings(targets); });
         menu.addSeparator();
         edit << menu.addAction(many > 1 ? tr("Delete %1 videos").arg(many) : tr("Delete"), this,
                                [this, targets] { deleteCues(targets); });

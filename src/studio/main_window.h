@@ -75,6 +75,8 @@ private:
     void addFiles(int row, const QStringList& paths, const QString& block = QString());
     void deleteCue(int index);
     void deleteCues(const QList<int>& indices);
+    void copySettings(int index);
+    void pasteSettings(const QList<int>& selected);
     void duplicateCue(int index);
     void moveCue(int from, int to);
     void dropCue(int from, int before, const QString& block);
@@ -184,6 +186,7 @@ private:
     WaveformView* waveform_ = nullptr;
     InspectorPanel* inspector_ = nullptr;
     BlockInspector* blockInspector_ = nullptr;
+    std::optional<vthost::Cue> settingsClipboard_; // "Copiar definições"
     QStackedWidget* rightStack_ = nullptr;
     CountdownWindow* countdownWindow_ = nullptr;
     CountdownServer* countdownServer_ = nullptr;

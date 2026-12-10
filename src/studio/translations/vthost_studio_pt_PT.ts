@@ -484,6 +484,18 @@
         <translation>Adicionar media...</translation>
     </message>
     <message>
+        <source>All the cues of the playlist (%1)</source>
+        <translation>Todas as cues da playlist (%1)</translation>
+    </message>
+    <message>
+        <source>All the images (%1)</source>
+        <translation>Todas as imagens (%1)</translation>
+    </message>
+    <message>
+        <source>All the videos (%1)</source>
+        <translation>Todos os vídeos (%1)</translation>
+    </message>
+    <message>
         <source>Anyone on the same network can open this address in a browser:
 %1</source>
         <translation>Qualquer pessoa na mesma rede pode abrir este endereço no browser:
@@ -492,6 +504,10 @@
     <message>
         <source>At the end of the block</source>
         <translation>No fim do bloco</translation>
+    </message>
+    <message>
+        <source>Audio (sound on / off, volume, normalize)</source>
+        <translation>Áudio (som on / off, volume, normalizar)</translation>
     </message>
     <message>
         <source>Audio level (L / R)</source>
@@ -540,6 +556,10 @@
     <message>
         <source>Copy</source>
         <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Copy settings</source>
+        <translation>Copiar definições</translation>
     </message>
     <message>
         <source>Could not open the project:
@@ -654,6 +674,22 @@
         <translation>Motor: desligado</translation>
     </message>
     <message>
+        <source>Everything</source>
+        <translation>Tudo</translation>
+    </message>
+    <message>
+        <source>First copy the settings of a cue (right-click → Copy settings, or Ctrl+Shift+C).</source>
+        <translation>Primeiro copie as definições de uma cue (clique direito → Copiar definições, ou Ctrl+Shift+C).</translation>
+    </message>
+    <message>
+        <source>From: &lt;b&gt;%1&lt;/b&gt;</source>
+        <translation>De: &lt;b&gt;%1&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>Geometry (fit, scale, position)</source>
+        <translation>Geometria (ajuste, escala, posição)</translation>
+    </message>
+    <message>
         <source>Go to the last 10 seconds</source>
         <translation>Ir para os últimos 10 segundos</translation>
     </message>
@@ -684,6 +720,10 @@
     <message>
         <source>If Windows asks, allow VIDEOHOST PLAYER on private networks. Double-click the page to go full screen.</source>
         <translation>Se o Windows perguntar, permita o VIDEOHOST PLAYER em redes privadas. Duplo clique na página para ecrã inteiro.</translation>
+    </message>
+    <message>
+        <source>In / Out points (only makes sense for files of the same length)</source>
+        <translation>Pontos In / Out (só faz sentido em ficheiros com a mesma duração)</translation>
     </message>
     <message>
         <source>Jump to the last %1 seconds of the cue</source>
@@ -770,6 +810,10 @@
         <translation>Normalizado %1%2 dB (%3 → %4 LUFS)</translation>
     </message>
     <message>
+        <source>Nothing</source>
+        <translation>Nada</translation>
+    </message>
+    <message>
         <source>ON AIR</source>
         <translation>NO AR</translation>
     </message>
@@ -810,6 +854,26 @@
         <translation>Saídas...</translation>
     </message>
     <message>
+        <source>Paste</source>
+        <translation>Colar</translation>
+    </message>
+    <message>
+        <source>Paste into:</source>
+        <translation>Colar em:</translation>
+    </message>
+    <message>
+        <source>Paste settings</source>
+        <translation>Colar definições</translation>
+    </message>
+    <message>
+        <source>Paste settings into these %1 videos...</source>
+        <translation>Colar definições nestes %1 vídeos...</translation>
+    </message>
+    <message>
+        <source>Paste settings...</source>
+        <translation>Colar definições...</translation>
+    </message>
+    <message>
         <source>Pause on the last frame (Space continues)</source>
         <translation>Pausa no último frame (o ESPAÇO continua)</translation>
     </message>
@@ -848,6 +912,10 @@
     <message>
         <source>Play the selected cue</source>
         <translation>Tocar a cue selecionada</translation>
+    </message>
+    <message>
+        <source>Playback (speed, repeats, pause at start / end, clear at end)</source>
+        <translation>Reprodução (velocidade, repetições, pausa no início / fim, apagar no fim)</translation>
     </message>
     <message>
         <source>Preferences...</source>
@@ -934,6 +1002,14 @@
         <translation>Guardar projeto</translation>
     </message>
     <message>
+        <source>Settings of "%1" copied. Select other cues and use Paste settings (Ctrl+Shift+V).</source>
+        <translation>Definições de "%1" copiadas. Selecione outras cues e use Colar definições (Ctrl+Shift+V).</translation>
+    </message>
+    <message>
+        <source>Settings pasted into %1 cue(s). Ctrl+Z undoes.</source>
+        <translation>Definições coladas em %1 cue(s). Ctrl+Z desfaz.</translation>
+    </message>
+    <message>
         <source>Shortcuts...</source>
         <translation>Atalhos...</translation>
     </message>
@@ -1008,6 +1084,10 @@
 %1</translation>
     </message>
     <message>
+        <source>The selected cues (%1)</source>
+        <translation>As cues selecionadas (%1)</translation>
+    </message>
+    <message>
         <source>The update is ready. The engine will stop and the outputs will go dark while it installs. Install now?</source>
         <translation>A atualização está pronta. O motor vai parar e as saídas ficam a negro durante a instalação. Instalar agora?</translation>
     </message>
@@ -1018,6 +1098,10 @@
     <message>
         <source>Thumbnail updated (%1).</source>
         <translation>Miniatura atualizada (%1).</translation>
+    </message>
+    <message>
+        <source>Transitions (fade in, fade out, crossfade)</source>
+        <translation>Transições (fade in, fade out, crossfade)</translation>
     </message>
     <message>
         <source>Turn off Show Mode before updating.</source>
@@ -1062,6 +1146,10 @@
     <message>
         <source>Version %1 ready — &lt;a href="#"&gt;restart and install&lt;/a&gt;</source>
         <translation>Versão %1 pronta — &lt;a href="#"&gt;reiniciar e instalar&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>What to paste:</source>
+        <translation>O que colar:</translation>
     </message>
     <message>
         <source>Yellow</source>
@@ -1500,6 +1588,10 @@
         <translation>IP do Companion:</translation>
     </message>
     <message>
+        <source>Copy the settings of a cue</source>
+        <translation>Copiar as definições de uma cue</translation>
+    </message>
+    <message>
         <source>Could not save the choice: %1</source>
         <translation>Não foi possível gravar a escolha: %1</translation>
     </message>
@@ -1718,6 +1810,10 @@
     <message>
         <source>Outputs</source>
         <translation>Saídas</translation>
+    </message>
+    <message>
+        <source>Paste settings into the selected cues (choose what)</source>
+        <translation>Colar definições nas cues selecionadas (escolher o quê)</translation>
     </message>
     <message>
         <source>Play / pause (stopped: starts the selected cue)</source>

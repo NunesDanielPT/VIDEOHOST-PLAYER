@@ -185,6 +185,38 @@ void Block::clamp() {
     fadeOut = c(fadeOut);
 }
 
+void copyCueSettings(const Cue& from, Cue& to, unsigned groups) {
+    if (groups & CueSettings::Geometry) {
+        to.fit = from.fit;
+        to.scale = from.scale;
+        to.posX = from.posX;
+        to.posY = from.posY;
+    }
+    if (groups & CueSettings::Transitions) {
+        to.fadeIn = from.fadeIn;
+        to.fadeOut = from.fadeOut;
+        to.crossfade = from.crossfade;
+    }
+    if (groups & CueSettings::Audio) {
+        to.muted = from.muted;
+        to.volumeDb = from.volumeDb;
+        to.normalize = from.normalize;
+    }
+    if (groups & CueSettings::Playback) {
+        to.speed = from.speed;
+        to.playCount = from.playCount;
+        to.pauseAtStart = from.pauseAtStart;
+        to.pauseAtEnd = from.pauseAtEnd;
+        to.clearAtEnd = from.clearAtEnd;
+    }
+    if (groups & CueSettings::Trim) {
+        to.inPoint = from.inPoint;
+        to.outPoint = from.outPoint;
+    }
+    if (groups & CueSettings::Color) to.color = from.color;
+    to.clamp();
+}
+
 bool isImagePath(const std::string& path) {
     const auto dot = path.find_last_of('.');
     const auto sep = path.find_last_of("/\\");

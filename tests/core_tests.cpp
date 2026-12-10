@@ -751,6 +751,34 @@ void testBlocks() {
     auto r2 = parseProject(serializeProject(p));
     CHECK(r2.project && r2.project->findBlock("B1")->color == "red" && r2.project->findBlock("B1")->dissolve == 60.0);
 
+    // Colar definições por grupos.
+    {
+        Cue src, dst;
+        src.scale = 1.2;
+        src.posX = 40;
+        src.fit = FitMode::Fill;
+        src.fadeIn = 1.0;
+        src.crossfade = 0.5;
+        src.volumeDb = -6;
+        src.muted = true;
+        src.playCount = 0;
+        src.speed = 2.0;
+        src.inPoint = 3;
+        src.outPoint = 9;
+        src.color = "red";
+        src.path = "a.mp4";
+        src.name = "A";
+        dst.path = "b.mp4";
+        dst.id = "Q9";
+        copyCueSettings(src, dst, CueSettings::Geometry);
+        CHECK(dst.scale == 1.2 && dst.posX == 40 && dst.fit == FitMode::Fill && dst.fadeIn == 0.0 && dst.volumeDb == 0.0);
+        copyCueSettings(src, dst, CueSettings::Transitions | CueSettings::Audio);
+        CHECK(dst.fadeIn == 1.0 && dst.crossfade == 0.5 && dst.muted && dst.volumeDb == -6 && dst.playCount == 1);
+        copyCueSettings(src, dst, CueSettings::All);
+        CHECK(dst.playCount == 0 && dst.speed == 2.0 && dst.inPoint == 3 && dst.outPoint == 9 && dst.color == "red");
+        CHECK(dst.path == "b.mp4" && dst.id == "Q9" && dst.name.empty());
+    }
+
     // Dissolve automático de imagem para imagem (não toca em vídeos).
     {
         CHECK(isImagePath("C:\\show\\LIVE.JPG") && isImagePath("a/b.png") && !isImagePath("clip.mov") &&

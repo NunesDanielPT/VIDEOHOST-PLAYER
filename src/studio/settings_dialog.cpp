@@ -403,6 +403,8 @@ SettingsDialog::SettingsDialog(QWidget* parent, int initialTab, EngineClient* en
         row(gEdit, tr("Select a range of cues (e.g. 4 to 8)"), tr("Click the first, %1 + click the last").arg(shift));
         row(gEdit, tr("Select all cues"), keys(QKeySequence(QKeySequence::SelectAll)));
         row(gEdit, tr("Delete the selected cues"), keys(QKeySequence(Qt::Key_Delete)));
+        row(gEdit, tr("Copy the settings of a cue"), keys(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C)));
+        row(gEdit, tr("Paste settings into the selected cues (choose what)"), keys(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V)));
         row(gEdit, tr("Duplicate the selected cue"), keys(QKeySequence(Qt::CTRL | Qt::Key_D)));
         row(gEdit, tr("Outputs"), keys(QKeySequence(Qt::CTRL | Qt::Key_Semicolon)));
         row(gEdit, tr("Reorder cues (one or several)"), tr("Drag in the playlist (blue line = where they go)"));
