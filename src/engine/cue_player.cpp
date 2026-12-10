@@ -308,6 +308,11 @@ void CuePlayer::update(const Project& project) {
 }
 
 void CuePlayer::draw() {
+    // Crossfade: a nova soma-se à anterior (blend Add) em vez de ficar por cima.
+    // Por cima ("over") a meio ficava 50% nova + 25% anterior = imagem mais escura;
+    // somado dá (1-p) anterior + p nova = brilho constante do princípio ao fim.
+    const bool crossfading = prev_.active && prev_.hasFrame && prev_.trans == Trans::Out && cur_.active &&
+                             cur_.hasFrame && cur_.trans == Trans::In;
     for (const Slot* s : {&prev_, &cur_}) {
         if (!s->active || !s->hasFrame) continue;
         const float a = opacity(*s);
@@ -317,6 +322,7 @@ void CuePlayer::draw() {
         p.scale = s->cue.scale;
         p.posX = s->cue.posX;
         p.posY = s->cue.posY;
+        if (crossfading && s == &cur_) p.blend = BlendMode::Add;
         renderer_.drawLayer(s->tex, p, a);
     }
 }

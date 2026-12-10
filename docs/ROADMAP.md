@@ -93,6 +93,7 @@ Referência funcional: até à 0.6, media servers como o Millumin 5; desde a 0.7
 - [x] 0.16.1: dissolve automático de imagem para imagem (Definições → Playlist, 0,5 s por omissão); cortes e dissolves já não passam por negro enquanto o ficheiro seguinte abre
 - [x] 0.16.2: imagem no ar com etiqueta vermelha ON AIR fixa
 - [x] 0.17.0: seleção múltipla na playlist (Ctrl+clique, Shift+clique, Ctrl+A), arrastar várias cues de uma vez com linha azul e etiqueta, apagar / cor / bloco para várias; copiar / colar definições entre cues por grupos (geometria, transições, áudio, reprodução, In/Out, cor) nas selecionadas, em todas, só imagens ou só vídeos
+- [x] 0.17.1: crossfades e dissolves sem escurecer a meio (a cue nova soma-se à anterior)
 - [x] 0.7.2: atualizações como no MapSim (janela com as novidades de cada versão, progresso, aviso no rodapé, procura de 30 em 30 min); notas das releases geradas pela CI
 - [x] 0.7.1: miniatura escolhida (botão da câmara / Ctrl+P na cue a tocar), miniatura automática evita frames pretos, ícones de transporte claros, ESPAÇO arranca a cue selecionada
 - [ ] Seleção de várias cues para alterar em conjunto
