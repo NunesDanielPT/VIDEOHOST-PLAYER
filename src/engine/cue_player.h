@@ -84,6 +84,9 @@ private:
         bool holding = false;
         bool endHandled = false;
         Trans trans = Trans::None;
+        // Corte: a cue anterior fica no ecrã (parada, sem som) até a nova ter o 1.º frame,
+        // para não haver um flash a preto enquanto o ficheiro abre.
+        bool holdUntilNext = false;
         Clock::time_point transStart{};
         double transSeconds = 0.0;
         Clock::time_point startedAt{};

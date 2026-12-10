@@ -130,3 +130,5 @@ ligações, porta 8088 por omissão): `GET /` (página em `src/studio/web/countd
 `GET /api/countdown` (JSON). O motor não é tocado: se o Studio fechar, só a página pára.
 
 Imagens fixas: o motor diz `still` no estado. Sem ponto Out (por omissão desde a 0.16) não há tempo: `computeCountdown` devolve `still = true` com os tempos a zero e `running = false`, e o Studio, a página web, o Companion e o DSM mostram IMAGEM em vez de um relógio. Com ponto Out a imagem conta como um vídeo.
+
+Passagens sem negro: num corte, a cue anterior fica no ecrã (parada e sem som, `holdUntilNext`) até a nova ter o 1.º frame; num crossfade, o tempo da transição só começa com o 1.º frame da nova. De imagem para imagem há um dissolve automático (`Project::imageDissolve`, preferência do Studio "Dissolve de imagem para imagem", aplicado em `effectiveCue`).

@@ -31,6 +31,8 @@ inline bool shiftSkipsTransitions() { return get("playlist/shiftCut", true); }
 // Duração das imagens novas (0 = sem tempo: fica no ar até ao próximo GO). Chave nova
 // para que o novo valor por omissão valha também para quem já tinha o antigo (10 s).
 inline double imageDuration() { return get("playlist/imageSeconds", 0.0); }
+// Dissolve automático de imagem para imagem (0 = corte).
+inline double imageDissolve() { return get("playlist/imageDissolve", 0.5); }
 inline double defaultFade() { return get("playlist/defaultFade", 1.0); }
 inline bool newCuesPauseAtEnd() { return get("playlist/newPauseAtEnd", false); }
 

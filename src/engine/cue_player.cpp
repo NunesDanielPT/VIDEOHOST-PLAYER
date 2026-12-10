@@ -48,6 +48,13 @@ void CuePlayer::start(const Cue& cue, int index, const StartOptions& opts) {
             prev_.trans = Trans::Out;
             prev_.transStart = now;
             prev_.transSeconds = cue.crossfade;
+        } else if (cur_.hasFrame) {
+            prev_ = std::move(cur_);
+            prev_.holdUntilNext = true;
+            prev_.trans = Trans::None;
+            if (prev_.audioHandle) audio_.removeSource(prev_.audioHandle); // o som corta já
+            prev_.audioHandle = 0;
+            if (prev_.clock.started) prev_.clock.setPaused(true);
         } else {
             retire(cur_);
         }
@@ -219,6 +226,7 @@ double CuePlayer::endTime(const Slot& s) const {
 
 float CuePlayer::opacity(const Slot& s) const {
     if (!s.active) return 0.0f;
+    if (s.holdUntilNext) return 1.0f;
     double a = 1.0;
     const auto now = Clock::now();
     if (s.trans != Trans::None) {
@@ -280,7 +288,17 @@ void CuePlayer::updateSlot(Slot& s, const Project& project) {
 
 void CuePlayer::update(const Project& project) {
     updateSlot(cur_, project);
-    if (prev_.active) {
+    // Enquanto a cue nova ainda não tem imagem (ficheiro a abrir), a transição não começa:
+    // a anterior fica inteira e o dissolve só arranca com o 1.º frame (senão ia a negro).
+    if (cur_.active && !cur_.clock.started) {
+        const auto now = Clock::now();
+        if (cur_.trans == Trans::In) cur_.transStart = now;
+        if (prev_.active && prev_.trans == Trans::Out) prev_.transStart = now;
+    }
+    if (prev_.active && prev_.holdUntilNext) {
+        if (!cur_.active || cur_.clock.started) retire(prev_);
+        else updateSlot(prev_, project);
+    } else if (prev_.active) {
         const double p = prev_.transSeconds > 0.0
                              ? std::chrono::duration<double>(Clock::now() - prev_.transStart).count() / prev_.transSeconds
                              : 1.0;

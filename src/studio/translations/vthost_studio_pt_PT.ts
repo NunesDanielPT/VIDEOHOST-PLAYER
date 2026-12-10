@@ -1512,6 +1512,10 @@
         <translation>Apagar a cue selecionada</translation>
     </message>
     <message>
+        <source>Dissolve from image to image:</source>
+        <translation>Dissolve de imagem para imagem:</translation>
+    </message>
+    <message>
         <source>Double-click or %1</source>
         <translation>Duplo clique ou %1</translation>
     </message>
@@ -1566,6 +1570,10 @@
     <message>
         <source>File</source>
         <translation>Ficheiro</translation>
+    </message>
+    <message>
+        <source>From one image to the next image the passage is always a dissolve of this length (a longer crossfade on the cue wins). Videos are not affected.</source>
+        <translation>De uma imagem para a imagem seguinte a passagem é sempre um dissolve com esta duração (um crossfade maior na cue prevalece). Os vídeos não são afetados.</translation>
     </message>
     <message>
         <source>General</source>
@@ -1866,6 +1874,10 @@
     <message>
         <source>Workspace preview frame rate:</source>
         <translation>Fotogramas por segundo do preview do Workspace:</translation>
+    </message>
+    <message>
+        <source>cut</source>
+        <translation>corte</translation>
     </message>
     <message>
         <source>e.g. 192.168.1.50 (127.0.0.1 if Companion runs on this PC)</source>

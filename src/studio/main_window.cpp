@@ -1066,6 +1066,7 @@ void MainWindow::pushToEngine() {
     std::string err;
     Project live = project_;
     live.normalizeTargetLufs = prefs::normalizeTarget(); // preferência desta máquina
+    live.imageDissolve = std::clamp(prefs::imageDissolve(), 0.0, 10.0);
     if (!saveProjectFile(live, ss(livePath()), &err)) {
         infoLabel_->setText(tr("Could not write live project: %1").arg(qs(err)));
         return;

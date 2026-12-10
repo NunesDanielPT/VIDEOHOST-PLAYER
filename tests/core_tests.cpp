@@ -751,6 +751,32 @@ void testBlocks() {
     auto r2 = parseProject(serializeProject(p));
     CHECK(r2.project && r2.project->findBlock("B1")->color == "red" && r2.project->findBlock("B1")->dissolve == 60.0);
 
+    // Dissolve automático de imagem para imagem (não toca em vídeos).
+    {
+        CHECK(isImagePath("C:\\show\\LIVE.JPG") && isImagePath("a/b.png") && !isImagePath("clip.mov") &&
+              !isImagePath("pasta.jpg/sem_ext") && !isImagePath(""));
+        Project q;
+        Cue a, b2, v;
+        a.id = "1";
+        a.path = "a.jpg";
+        b2.id = "2";
+        b2.path = "b.PNG";
+        v.id = "3";
+        v.path = "c.mp4";
+        q.cues = {a, b2, v};
+        CHECK(q.effectiveCue(1, 0).crossfade == 0.5);
+        CHECK(q.effectiveCue(1, -1).crossfade == 0.0);
+        CHECK(q.effectiveCue(2, 1).crossfade == 0.0 && q.effectiveCue(0, 2).crossfade == 0.0);
+        q.cues[1].crossfade = 2.0;
+        CHECK(q.effectiveCue(1, 0).crossfade == 2.0);
+        q.imageDissolve = 0.0;
+        q.cues[1].crossfade = 0.0;
+        CHECK(q.effectiveCue(1, 0).crossfade == 0.0);
+        q.imageDissolve = 99.0;
+        auto rq = parseProject(serializeProject(q));
+        CHECK(rq.project && rq.project->imageDissolve == 10.0);
+    }
+
     // Tempo do bloco: cues antes contam no decorrido, depois no que falta.
     Countdown c;
     c.active = true;

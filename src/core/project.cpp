@@ -3,6 +3,7 @@
 #include "vthost/core/atomic_file.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <set>
 
@@ -184,11 +185,27 @@ void Block::clamp() {
     fadeOut = c(fadeOut);
 }
 
+bool isImagePath(const std::string& path) {
+    const auto dot = path.find_last_of('.');
+    const auto sep = path.find_last_of("/\\");
+    if (dot == std::string::npos || (sep != std::string::npos && dot < sep)) return false;
+    std::string ext = path.substr(dot + 1);
+    for (char& ch : ext) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    static const char* const kExt[] = {"png", "jpg", "jpeg", "bmp", "tif", "tiff", "gif", "webp", "tga", "exr", "dpx"};
+    for (const char* e : kExt)
+        if (ext == e) return true;
+    return false;
+}
+
 Cue Project::effectiveCue(int index, int previous) const {
     Cue q = cues.at(static_cast<std::size_t>(index));
+    const int n = static_cast<int>(cues.size());
+    // Imagem a seguir a imagem: dissolve automático (passagem suave, sem ir a negro).
+    if (imageDissolve > 0.0 && previous >= 0 && previous < n && previous != index && isImagePath(q.path) &&
+        isImagePath(cues[static_cast<std::size_t>(previous)].path))
+        q.crossfade = std::max(q.crossfade, imageDissolve);
     const Block* b = findBlock(q.block);
     if (!b) return q;
-    const int n = static_cast<int>(cues.size());
     const bool fromSameBlock = previous >= 0 && previous < n && previous != index &&
                                cues[static_cast<std::size_t>(previous)].block == q.block;
     if (fromSameBlock && b->dissolve > 0.0) q.crossfade = std::max(q.crossfade, b->dissolve);
@@ -362,6 +379,7 @@ ParseResult parseProject(const std::string& text) {
         p.height = std::clamp(getInt(j, "height", 1080), 16, kMaxCanvasSize);
         p.loopPlaylist = getBool(j, "loopPlaylist", false);
         p.normalizeTargetLufs = clampFinite(getNumber(j, "normalizeTarget", -16.0), -40.0, -5.0, -16.0);
+        p.imageDissolve = clampFinite(getNumber(j, "imageDissolve", 0.5), 0.0, 10.0, 0.5);
         p.masterVolumeDb = clampFinite(getNumber(j, "masterVolumeDb", 0.0), -60.0, 12.0, 0.0);
 
         if (fileVersion < 2) {
@@ -493,6 +511,7 @@ std::string serializeProject(const Project& p) {
     j["height"] = p.height;
     j["loopPlaylist"] = p.loopPlaylist;
     j["normalizeTarget"] = p.normalizeTargetLufs;
+    j["imageDissolve"] = p.imageDissolve;
     j["masterVolumeDb"] = p.masterVolumeDb;
     j["cues"] = json::array();
     for (const auto& q : p.cues) j["cues"].push_back(cueToJson(q));

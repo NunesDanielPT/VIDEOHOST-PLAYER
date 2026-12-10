@@ -137,6 +137,9 @@ struct Block {
 const char* toString(BlockEnd e);
 BlockEnd blockEndFromString(const std::string& s);
 
+// Ficheiro de imagem fixa (pela extensão: png, jpg, jpeg, bmp, tif, tiff, gif, webp, tga, exr, dpx).
+bool isImagePath(const std::string& path);
+
 struct Project {
     int version = kProjectFormatVersion;
     std::string name = "Untitled";
@@ -145,6 +148,7 @@ struct Project {
     bool loopPlaylist = false;         // no fim da última cue volta à primeira
     double normalizeTargetLufs = -16.0; // alvo da normalização (-40..-5)
     double masterVolumeDb = 0.0;        // -60..+12
+    double imageDissolve = 0.5;         // dissolve automático de imagem para imagem (0 = corte), 0..10 s
     std::vector<Cue> cues;
     std::vector<Output> outputs;
     std::vector<Block> blocks; // ordem dos blocos vazios; as cues de cada bloco ficam seguidas
@@ -157,7 +161,8 @@ struct Project {
     bool isLastInBlock(int index) const;
     int firstInBlock(const std::string& blockId) const; // -1 se vazio
     // Cue com as regras do bloco aplicadas (dissolve entre vídeos, fade in à entrada,
-    // fade out no fim). `previous` = cue que estava no ar (-1 = nenhuma).
+    // fade out no fim) e o dissolve automático de imagem para imagem.
+    // `previous` = cue que estava no ar (-1 = nenhuma).
     Cue effectiveCue(int index, int previous) const;
     // Põe as cues de cada bloco seguidas (na posição da primeira) e limpa blocos inexistentes.
     void normalizeBlocks();

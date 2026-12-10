@@ -123,6 +123,12 @@ SettingsDialog::SettingsDialog(QWidget* parent, int initialTab, EngineClient* en
             auto* img = dspin(page, "playlist/imageSeconds", 0.0, 0.0, 3600.0, tr(" s"));
             img->setSpecialValueText(tr("no time (until the next GO)"));
             f->addRow(tr("Duration of images added to the playlist:"), img);
+            auto* dis = dspin(page, "playlist/imageDissolve", 0.5, 0.0, 10.0, tr(" s"));
+            dis->setSingleStep(0.25);
+            dis->setSpecialValueText(tr("cut"));
+            dis->setToolTip(tr("From one image to the next image the passage is always a dissolve of this length "
+                               "(a longer crossfade on the cue wins). Videos are not affected."));
+            f->addRow(tr("Dissolve from image to image:"), dis);
         }
         f->addRow(tr("Fade time when clicking a fade icon:"), dspin(page, "playlist/defaultFade", 1.0, 0.1, 60.0, tr(" s")));
         f->addRow(QString(), note(tr("SPACE plays/pauses. ENTER or double-click plays the selected cue. Without \"pause at "
