@@ -36,6 +36,12 @@ Countdown computeCountdown(const Project& project, const protocol::EngineStatus&
     c.mediaName = baseName(q.path);
     if (s.nextCue >= 0 && s.nextCue < n) c.nextName = project.cues[static_cast<std::size_t>(s.nextCue)].displayName();
     c.running = s.state == "playing";
+    if (s.still && !(s.passDuration > 0.0)) {
+        // Imagem sem duração: nada a contar, o relógio não anda.
+        c.still = true;
+        c.running = false;
+        return c;
+    }
     c.loops = s.infinite;
     const double pass = finiteOr0(s.passDuration);
     if (s.infinite) {
@@ -53,7 +59,7 @@ Countdown computeCountdown(const Project& project, const protocol::EngineStatus&
 Countdown blockCountdown(const Countdown& c, const Project& p, int cueIndex,
                          const std::function<double(const Cue&)>& cueSeconds) {
     const int n = static_cast<int>(p.cues.size());
-    if (!c.active || c.loops || cueIndex < 0 || cueIndex >= n || !cueSeconds) return c;
+    if (!c.active || c.loops || c.still || cueIndex < 0 || cueIndex >= n || !cueSeconds) return c;
     const Cue& cur = p.cues[static_cast<std::size_t>(cueIndex)];
     const Block* b = p.findBlock(cur.block);
     if (!b) return c;
@@ -99,10 +105,11 @@ std::string countdownJson(const Countdown& c, const std::string& projectName) {
     nlohmann::json j{{"active", c.active},
                      {"running", c.running},
                      {"loops", c.loops},
+                     {"still", c.still},
                      {"remaining", c.remaining},
                      {"duration", c.duration},
                      {"elapsed", c.elapsed},
-                     {"text", formatCountdown(c.remaining)},
+                     {"text", c.still ? std::string() : formatCountdown(c.remaining)},
                      {"cueNumber", c.cueNumber},
                      {"label", c.cueLabel},
                      {"cue", c.cueName},

@@ -15,6 +15,7 @@ struct Countdown {
     bool active = false;    // há algo a contar
     bool running = false;   // a decorrer (false = em pausa / parado)
     bool loops = false;     // loop infinito (recomeça no fim)
+    bool still = false;     // imagem sem duração: não há tempo a contar (fica até ao próximo GO)
     double remaining = 0.0; // segundos
     double duration = 0.0;  // total (0 = desconhecido)
     double elapsed = 0.0;

@@ -463,7 +463,11 @@ void EngineApp::updateDsm() {
     DsmPanelRequest base;
     base.length = cd.active && cd.duration > 0 ? formatCountdown(cd.duration) : "--:--";
     base.remaining = cd.active ? "-" + formatCountdown(cd.remaining) : "--:--";
-    base.remainingColor = !cd.active ? 0xFFFFFF : cd.remaining <= 10.0 ? 0xFF4A3D : cd.remaining <= 30.0 ? 0xFFA530 : 0xFFFFFF;
+    if (cd.still) { // imagem sem duração: sem tempo (e sem vermelho)
+        base.length = "IMAGE";
+        base.remaining = "--:--";
+    }
+    base.remainingColor = !cd.active || cd.still ? 0xFFFFFF : cd.remaining <= 10.0 ? 0xFF4A3D : cd.remaining <= 30.0 ? 0xFFA530 : 0xFFFFFF;
     for (const auto& o : project_.outputs) {
         if (!o.enabled || !o.dsm) continue;
         DsmPanelRequest r = base;

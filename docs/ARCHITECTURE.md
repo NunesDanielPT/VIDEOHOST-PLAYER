@@ -128,3 +128,5 @@ e mostra-o no preview, na janela de countdown (Ctrl+T) e numa
 página web servida pelo próprio Studio (`CountdownServer`, QTcpServer, só GET, máx. 64
 ligações, porta 8088 por omissão): `GET /` (página em `src/studio/web/countdown.html`) e
 `GET /api/countdown` (JSON). O motor não é tocado: se o Studio fechar, só a página pára.
+
+Imagens fixas: o motor diz `still` no estado. Sem ponto Out (por omissão desde a 0.16) não há tempo: `computeCountdown` devolve `still = true` com os tempos a zero e `running = false`, e o Studio, a página web, o Companion e o DSM mostram IMAGEM em vez de um relógio. Com ponto Out a imagem conta como um vídeo.

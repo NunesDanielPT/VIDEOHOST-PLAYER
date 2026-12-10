@@ -50,7 +50,8 @@ void CountdownView::paintEvent(QPaintEvent*) {
     p.setRenderHint(QPainter::TextAntialiasing);
     p.fillRect(rect(), compact_ ? QColor(22, 22, 22) : Qt::black);
     const QColor col = colorFor(c_);
-    const QString time = c_.active ? QStringLiteral("-") + QString::fromStdString(formatCountdown(c_.remaining))
+    const QString time = c_.active && c_.still ? tr("IMAGE")
+                         : c_.active ? QStringLiteral("-") + QString::fromStdString(formatCountdown(c_.remaining))
                                    : QStringLiteral("--:--");
     QString title;
     if (c_.cueNumber > 0)
@@ -59,6 +60,7 @@ void CountdownView::paintEvent(QPaintEvent*) {
                     .arg(QString::fromStdString(c_.cueName));
     QString status;
     if (!c_.active) status = tr("Nothing on air");
+    else if (c_.still) status = tr("Image — stays until the next GO");
     else if (!c_.running) status = tr("Paused");
     const double frac = (c_.active && c_.duration > 0.0) ? std::clamp(c_.elapsed / c_.duration, 0.0, 1.0) : 0.0;
 

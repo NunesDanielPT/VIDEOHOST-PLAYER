@@ -312,7 +312,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         const int idx = playingCue_;
         const Cue* q = idx >= 0 && idx < static_cast<int>(project_.cues.size()) ? &project_.cues[static_cast<std::size_t>(idx)] : nullptr;
         const double fps = q ? std::max(1.0, media_->info(qs(q->path)).fps) : 25.0;
-        if (c.active) {
+        if (c.active && c.still) {
+            // Imagem sem duração: sem tempo, a timeline não anda.
+            preview_->setTimes(tr("IMAGE"), QString(), Qt::white);
+            timecode_->setText(tr("IMAGE"));
+            timecode_->setStyleSheet(QStringLiteral("color: #c39bd3;"));
+        } else if (c.active) {
             const QString el = formatTimecode(c.elapsed, fps);
             const QString rem = QStringLiteral("-") + formatTimecode(c.remaining, fps);
             QColor col = Qt::white;
@@ -327,10 +332,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             timecode_->setStyleSheet(QStringLiteral("color: #777;"));
         }
         // Cabeça de leitura na forma de onda (só se a cue selecionada for a que está no ar).
-        const double head = q && selectedCue() == idx && c.active ? playingMediaTime() : -1.0;
+        const double head = q && selectedCue() == idx && c.active && !c.still ? playingMediaTime() : -1.0;
         waveform_->setPlayhead(head);
         inspector_->setPlayhead(head);
-        if (q && c.active && c.duration > 0.0) playlist_->setPlaying(idx, std::clamp(c.elapsed / c.duration, 0.0, 1.0), qs(c.state));
+        if (q && c.active && c.still) playlist_->setPlaying(idx, 0.0, QStringLiteral("image"));
+        else if (q && c.active && c.duration > 0.0) playlist_->setPlaying(idx, std::clamp(c.elapsed / c.duration, 0.0, 1.0), qs(c.state));
     });
     uiTimer_.start();
 
@@ -965,7 +971,11 @@ void MainWindow::sendOscState(bool force) {
     osc_->send(QStringLiteral("/mitti/selectedCueID"), selectedCue() >= 0 ? cueOscId(selectedCue()) : QStringLiteral("-"), force);
     osc_->send(QStringLiteral("/mitti/selectedCueName"), name(selectedCue()), force);
     const Countdown c = currentCountdown();
-    if (cur >= 0 && c.active) {
+    if (cur >= 0 && c.active && c.still) {
+        osc_->send(QStringLiteral("/mitti/cueTimeLeft"), tr("IMAGE"), force);
+        osc_->send(QStringLiteral("/mitti/cueTimeElapsed"), tr("IMAGE"), force);
+        osc_->send(QStringLiteral("/mitti/currentCueTRT"), tr("IMAGE"), force);
+    } else if (cur >= 0 && c.active) {
         osc_->send(QStringLiteral("/mitti/cueTimeLeft"), QStringLiteral("-") + hms(c.remaining, true), force);
         osc_->send(QStringLiteral("/mitti/cueTimeElapsed"), hms(c.elapsed, false), force);
         osc_->send(QStringLiteral("/mitti/currentCueTRT"), hms(c.duration, true), force);

@@ -425,6 +425,12 @@ static void testProtocol() {
         CHECK(x.outputs.size() == 1 && x.outputs[0].detail == "OMEN 27");
         CHECK(x.renderMs == 2.5 && x.vramUsedMb == 512.0 && x.vramBudgetMb == 7000.0);
         CHECK(x.gpuName == "NVIDIA GeForce RTX 5060 Ti");
+        CHECK(!x.still);
+    }
+    s.still = true;
+    {
+        auto r2 = parseResponse(statusResponse(s));
+        CHECK(r2.status && r2.status->still);
     }
     DisplayInfo d;
     d.id = "\\\\.\\DISPLAY2";
@@ -492,6 +498,24 @@ static void testCountdown() {
     c = computeCountdown(p, s);
     CHECK(c.loops && c.remaining == 10.0 && c.duration == 80.0);
     CHECK(std::abs(advanceCountdown(c, 15).remaining - 75.0) < 1e-9);
+    // Imagem sem duração: activa, mas sem tempo e sem andar.
+    {
+        protocol::EngineStatus im;
+        im.cue = 0;
+        im.state = "playing";
+        im.still = true;
+        im.elapsed = 12.0;
+        const auto ci = computeCountdown(p, im);
+        CHECK(ci.active && ci.still && !ci.running && ci.elapsed == 0.0 && ci.remaining == 0.0 && ci.duration == 0.0);
+        CHECK(advanceCountdown(ci, 5).elapsed == 0.0);
+        CHECK(countdownJson(ci, "Show").find("\"still\":true") != std::string::npos);
+        // Imagem com duração (ponto Out): conta normalmente.
+        im.passDuration = 10.0;
+        im.elapsed = 3.0;
+        im.remaining = 7.0;
+        const auto cd = computeCountdown(p, im);
+        CHECK(!cd.still && cd.running && cd.remaining == 7.0);
+    }
     s.state = "stopped";
     CHECK(!computeCountdown(p, s).active);
     CHECK(formatCountdown(0.2) == "00:01" && formatCountdown(61) == "01:01" && formatCountdown(3725) == "1:02:05");

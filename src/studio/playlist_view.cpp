@@ -598,10 +598,30 @@ void CueDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QMod
     if (const QColor cc = cueColor(q.color); cc.isValid()) {
         p->fillRect(QRect(r.left() + kInfoX - 18, r.top() + 9, 11, 11), cc);
     }
-    if (playing) {
+    // Imagem (JPEG, PNG...): etiqueta roxa no fim da linha do nome, para não haver surpresas
+    // ao disparar. Sem ponto Out não tem tempo: fica no ar até ao próximo GO.
+    const bool image = info.ready && info.ok && info.still;
+    const bool timedImage = image && q.outPoint > q.inPoint;
+    int nameRight = r.right() - 6;
+    if (image) {
+        QFont tf = bold;
+        tf.setPixelSize(10);
+        const QString tag = PlaylistView::tr("IMAGE");
+        const int tw = QFontMetrics(tf).horizontalAdvance(tag) + 10;
+        const QRect tagRect(r.right() - 8 - tw, r.top() + 7, tw, 16);
+        p->setPen(Qt::NoPen);
+        p->setBrush(QColor(142, 68, 173));
+        p->drawRoundedRect(tagRect, 3, 3);
+        p->setFont(tf);
+        p->setPen(Qt::white);
+        p->drawText(tagRect, Qt::AlignCenter, tag);
+        p->setFont(bold);
+        nameRight = tagRect.left() - 6;
+    }
+    if (playing && !(image && !timedImage)) {
         // Linha do nome como uma pequena timeline: vai enchendo à medida que o vídeo avança,
         // para se ver o estado mesmo sem o vídeo selecionado.
-        const QRect track(x - 5, r.top() + 4, std::max(10, r.right() - 6 - (x - 5)), 20);
+        const QRect track(x - 5, r.top() + 4, std::max(10, nameRight - (x - 5)), 20);
         p->setPen(Qt::NoPen);
         p->setBrush(QColor(0, 0, 0, 90));
         p->drawRoundedRect(track, 3, 3);
@@ -613,9 +633,9 @@ void CueDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QMod
     }
     p->setPen(missing ? QColor(230, 90, 90) : QColor(235, 235, 235));
     const QString name = qs(q.displayName());
-    p->drawText(QRect(x, r.top() + 5, r.width() - kInfoX - 10, 18), Qt::AlignLeft | Qt::AlignVCenter,
-                QFontMetrics(bold).elidedText(missing ? name + QStringLiteral("  (?)") : name, Qt::ElideMiddle,
-                                              r.width() - kInfoX - 14));
+    const int nameW = std::max(10, nameRight - x - 4);
+    p->drawText(QRect(x, r.top() + 5, nameW, 18), Qt::AlignLeft | Qt::AlignVCenter,
+                QFontMetrics(bold).elidedText(missing ? name + QStringLiteral("  (?)") : name, Qt::ElideMiddle, nameW));
 
     // Miniatura.
     const QRect th(r.left() + kThumbX, r.top() + kThumbY, kThumbW, kThumbH);
@@ -663,7 +683,7 @@ void CueDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QMod
         p->drawLine(QPointF(body.center().x() + 2.5, body.top() - 2), QPointF(body.center().x() + 3.5, body.top()));
         p->drawEllipse(body.center(), 2.6, 2.6);
     }
-    if (playing) {
+    if (playing && !(image && !timedImage)) {
         p->fillRect(QRect(th.left(), th.bottom() - 3, th.width(), 4), QColor(0, 0, 0, 180));
         p->fillRect(QRect(th.left(), th.bottom() - 3, static_cast<int>(th.width() * std::clamp(view_->progress_, 0.0, 1.0)), 4),
                     kBlue);
@@ -674,8 +694,11 @@ void CueDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QMod
     const double fps = info.fps > 1.0 ? info.fps : 25.0;
     const double pass = q.passSeconds(info.duration);
     const double total = q.playCount > 0 ? pass * q.playCount : pass;
-    QString line = QStringLiteral("Start: %1    TRT: %2")
-                       .arg(formatTimecode(view_->startOf(i), fps), formatTimecode(total, fps));
+    QString line = image && !timedImage
+                       ? QStringLiteral("Start: %1    ").arg(formatTimecode(view_->startOf(i), fps)) +
+                             PlaylistView::tr("No time — stays until the next GO")
+                       : QStringLiteral("Start: %1    TRT: %2")
+                             .arg(formatTimecode(view_->startOf(i), fps), formatTimecode(total, fps));
     if (q.playCount != 1) line += QStringLiteral("    ") + PlaylistView::tr("Plays: %1").arg(q.playCount == 0 ? QStringLiteral("∞") : QString::number(q.playCount));
     if (q.speed != 1.0) line += QStringLiteral("    %1%").arg(q.speed * 100.0, 0, 'f', 0);
     p->setPen(QColor(150, 150, 150));
@@ -686,6 +709,7 @@ void CueDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QMod
                     view_->playingState_ == QStringLiteral("paused")  ? PlaylistView::tr("Paused")
                     : view_->playingState_ == QStringLiteral("ended") ? PlaylistView::tr("Holding last frame")
                     : view_->playingState_ == QStringLiteral("loading") ? PlaylistView::tr("Loading...")
+                    : view_->playingState_ == QStringLiteral("image")   ? PlaylistView::tr("Image on air")
                                                                         : view_->playingState_);
     }
 

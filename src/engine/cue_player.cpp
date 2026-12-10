@@ -335,6 +335,7 @@ void CuePlayer::fillStatus(protocol::EngineStatus& s) const {
     const double in = cur_.range.in;
     s.fileDuration = cur_.video ? std::max(0.0, cur_.video->duration()) : 0.0;
     s.infinite = cur_.range.passes <= 0;
+    s.still = cur_.video && cur_.video->isStill();
     if (len > 0.0) {
         int pass = static_cast<int>(std::floor(std::max(0.0, t - in) / len));
         if (cur_.range.passes > 0) pass = std::clamp(pass, 0, cur_.range.passes - 1);

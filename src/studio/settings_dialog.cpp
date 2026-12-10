@@ -119,8 +119,11 @@ SettingsDialog::SettingsDialog(QWidget* parent, int initialTab, EngineClient* en
         f->addRow(QString(), check(page, tr("Select the cue on air automatically"), "playlist/selectionFollows", true));
         f->addRow(QString(), check(page, tr("Hold SHIFT to play without transition (cut)"), "playlist/shiftCut", true));
         f->addRow(QString(), check(page, tr("New cues pause at the end (hold the last frame)"), "playlist/newPauseAtEnd", false));
-        f->addRow(tr("Duration of images added to the playlist:"),
-                  dspin(page, "playlist/imageDuration", 10.0, 0.1, 3600.0, tr(" s")));
+        {
+            auto* img = dspin(page, "playlist/imageSeconds", 0.0, 0.0, 3600.0, tr(" s"));
+            img->setSpecialValueText(tr("no time (until the next GO)"));
+            f->addRow(tr("Duration of images added to the playlist:"), img);
+        }
         f->addRow(tr("Fade time when clicking a fade icon:"), dspin(page, "playlist/defaultFade", 1.0, 0.1, 60.0, tr(" s")));
         f->addRow(QString(), note(tr("SPACE plays/pauses. ENTER or double-click plays the selected cue. Without \"pause at "
                                      "end\", the playlist continues to the next cue (or to the \"Goto\" cue)."),

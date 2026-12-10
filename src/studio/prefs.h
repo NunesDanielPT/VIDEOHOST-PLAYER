@@ -28,7 +28,9 @@ inline bool confirmQuit() { return get("general/confirmQuit", true); }
 // Playlist
 inline bool selectionFollowsPlayback() { return get("playlist/selectionFollows", true); }
 inline bool shiftSkipsTransitions() { return get("playlist/shiftCut", true); }
-inline double imageDuration() { return get("playlist/imageDuration", 10.0); }
+// Duração das imagens novas (0 = sem tempo: fica no ar até ao próximo GO). Chave nova
+// para que o novo valor por omissão valha também para quem já tinha o antigo (10 s).
+inline double imageDuration() { return get("playlist/imageSeconds", 0.0); }
 inline double defaultFade() { return get("playlist/defaultFade", 1.0); }
 inline bool newCuesPauseAtEnd() { return get("playlist/newPauseAtEnd", false); }
 

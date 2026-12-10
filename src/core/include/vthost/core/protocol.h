@@ -128,6 +128,7 @@ struct EngineStatus {
     double passDuration = 0.0; // tempo real de uma passagem
     int pass = 0;            // passagem actual (0 = primeira)
     bool infinite = false;   // loop infinito
+    bool still = false;      // imagem fixa (JPEG, PNG...)
     double fileDuration = 0.0;
     int nextCue = -1;        // o que vem a seguir (respeita "ir para")
 

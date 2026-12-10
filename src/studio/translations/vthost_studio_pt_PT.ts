@@ -122,6 +122,14 @@
         <translation>Countdown do que está no ar. Duplo clique para abrir a janela de countdown.</translation>
     </message>
     <message>
+        <source>IMAGE</source>
+        <translation>IMAGEM</translation>
+    </message>
+    <message>
+        <source>Image — stays until the next GO</source>
+        <translation>Imagem — fica até ao próximo GO</translation>
+    </message>
+    <message>
         <source>Next: %1</source>
         <translation>A seguir: %1</translation>
     </message>
@@ -191,6 +199,10 @@
     <message>
         <source>Dimension:</source>
         <translation>Dimensão:</translation>
+    </message>
+    <message>
+        <source>Duration of the image. 0 = no time: it stays on air until the next GO.</source>
+        <translation>Duração da imagem. 0 = sem tempo: fica no ar até ao próximo GO.</translation>
     </message>
     <message>
         <source>Duration:</source>
@@ -355,6 +367,10 @@
     <message>
         <source>no audio</source>
         <translation>sem áudio</translation>
+    </message>
+    <message>
+        <source>no time</source>
+        <translation>sem tempo</translation>
     </message>
     <message>
         <source>number</source>
@@ -656,6 +672,10 @@
     <message>
         <source>Hide the videos</source>
         <translation>Esconder os vídeos</translation>
+    </message>
+    <message>
+        <source>IMAGE</source>
+        <translation>IMAGEM</translation>
     </message>
     <message>
         <source>If Windows asks, allow VIDEOHOST PLAYER on private networks. Double-click the page to go full screen.</source>
@@ -1274,6 +1294,14 @@
         <translation>No último frame</translation>
     </message>
     <message>
+        <source>IMAGE</source>
+        <translation>IMAGEM</translation>
+    </message>
+    <message>
+        <source>Image on air</source>
+        <translation>Imagem no ar</translation>
+    </message>
+    <message>
         <source>LOOP</source>
         <translation>LOOP</translation>
     </message>
@@ -1284,6 +1312,10 @@
     <message>
         <source>Loop: repeat the cue (number of repeats in the Inspector)</source>
         <translation>Loop: repete a cue (número de repetições no Inspector)</translation>
+    </message>
+    <message>
+        <source>No time — stays until the next GO</source>
+        <translation>Sem tempo — fica até ao próximo GO</translation>
     </message>
     <message>
         <source>Pause at end: holds the last frame</source>
@@ -1838,6 +1870,10 @@
     <message>
         <source>e.g. 192.168.1.50 (127.0.0.1 if Companion runs on this PC)</source>
         <translation>ex. 192.168.1.50 (127.0.0.1 se o Companion estiver neste PC)</translation>
+    </message>
+    <message>
+        <source>no time (until the next GO)</source>
+        <translation>sem tempo (até ao próximo GO)</translation>
     </message>
     <message>
         <source>vMix: the number of the input where this player comes in. ATEM: the number of the input (1 = Input 1).</source>

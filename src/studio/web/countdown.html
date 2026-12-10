@@ -37,8 +37,8 @@
 (function () {
   "use strict";
   var pt = (navigator.language || "pt").toLowerCase().indexOf("pt") === 0;
-  var T = pt ? { next: "A seguir: ", paused: "Em pausa", idle: "Nada no ar", offline: "Sem ligação ao VIDEOHOST PLAYER…" }
-             : { next: "Next: ", paused: "Paused", idle: "Nothing on air", offline: "Not connected to VIDEOHOST PLAYER…" };
+  var T = pt ? { next: "A seguir: ", paused: "Em pausa", image: "IMAGEM", idle: "Nada no ar", offline: "Sem ligação ao VIDEOHOST PLAYER…" }
+             : { next: "Next: ", paused: "Paused", image: "IMAGE", idle: "Nothing on air", offline: "Not connected to VIDEOHOST PLAYER…" };
   var WARN = 30, DANGER = 10;
   var state = null, receivedAt = 0, failures = 0;
   var el = function (id) { return document.getElementById(id); };
@@ -52,7 +52,12 @@
 
   function render() {
     var time = el("time"), cls = "idle", text = "--:--", frac = 0, sub = "";
-    if (state && state.active) {
+    if (state && state.active && state.still) {
+      // Imagem sem duração: não há tempo a contar.
+      text = T.image;
+      cls = "paused";
+      if (state.next) sub = T.next + state.next;
+    } else if (state && state.active) {
       var dt = state.running ? (Date.now() - receivedAt) / 1000 : 0;
       var elapsed = state.elapsed + dt, rem;
       if (state.duration > 0) {

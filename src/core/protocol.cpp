@@ -192,6 +192,7 @@ std::string statusResponse(const EngineStatus& s) {
                 {"passDuration", s.passDuration},
                 {"pass", s.pass},
                 {"infinite", s.infinite},
+                {"still", s.still},
                 {"fileDuration", s.fileDuration},
                 {"nextCue", s.nextCue},
                 {"audioDevice", s.audioDevice},
@@ -256,6 +257,7 @@ ParsedResponse parseResponse(const std::string& line) {
             es.passDuration = std::max(0.0, num(s, "passDuration").value_or(0.0));
             es.pass = std::max(0, integer(s, "pass", 0));
             es.infinite = boolean(s, "infinite");
+            es.still = boolean(s, "still");
             es.fileDuration = std::max(0.0, num(s, "fileDuration").value_or(0.0));
             es.nextCue = integer(s, "nextCue", -1);
             es.audioDevice = str(s, "audioDevice");

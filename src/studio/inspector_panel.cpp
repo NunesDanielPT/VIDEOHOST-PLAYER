@@ -334,6 +334,10 @@ void InspectorPanel::setCue(const Cue* cue, int index, const Project* project, c
         in_->setMaximum(maxT);
         out_->setMaximum(maxT);
     }
+    // Imagem: Out = 0 quer dizer sem tempo (fica no ar até ao próximo GO).
+    out_->setSpecialValueText(info.ready && info.still ? tr("no time") : tr("end"));
+    out_->setToolTip(info.ready && info.still ? tr("Duration of the image. 0 = no time: it stays on air until the next GO.")
+                                              : QString());
     setSpin(in_, cue->inPoint);
     setSpin(out_, cue->outPoint);
     setSpin(speed_, cue->speed * 100.0);
