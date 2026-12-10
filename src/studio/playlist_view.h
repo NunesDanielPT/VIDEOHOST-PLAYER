@@ -32,7 +32,10 @@ public:
     double playingProgress() const { return progress_; }
     QString playingState() const { return playingState_; }
 
-    int selectedIndex() const;          // cue selecionada (-1 se for um bloco)
+    int selectedIndex() const;          // cue actual (-1 se for um bloco)
+    // Várias cues selecionadas (Ctrl+clique, Shift+clique, Ctrl+A), por ordem da playlist.
+    QList<int> selectedCues() const;
+    void selectCues(const QList<int>& cues, int current);
     QString selectedBlock() const;      // bloco selecionado (cabeçalho), "" se nenhum
     void selectIndex(int index);
     void selectBlock(const QString& blockId);
@@ -53,10 +56,10 @@ signals:
     void iconClicked(int index, CueIcon icon, const QPoint& globalPos);
     // Inserir antes da cue `before` (== nº de cues: no fim), dentro do bloco `block` ("" = fora).
     void filesDropped(int before, const QStringList& paths, const QString& block);
-    void cueDropped(int from, int before, const QString& block);
+    void cuesDropped(const QList<int>& cues, int before, const QString& block);
     void blockToggleRequested(const QString& block); // esconder / mostrar as cues
     void blockMenuRequested(const QString& block, const QPoint& globalPos);
-    void deleteRequested(int index);
+    void deleteRequested(const QList<int>& cues);
     void contextMenuRequested(int index, const QPoint& globalPos);
     void thumbnailRequested(int index);
     void armClicked(int index); // botão CUE
@@ -66,6 +69,9 @@ protected:
     void dragEnterEvent(QDragEnterEvent* e) override;
     void dragMoveEvent(QDragMoveEvent* e) override;
     void dropEvent(QDropEvent* e) override;
+    void dragLeaveEvent(QDragLeaveEvent* e) override;
+    void startDrag(Qt::DropActions actions) override;
+    void paintEvent(QPaintEvent* e) override;
     void keyPressEvent(QKeyEvent* e) override;
     bool event(QEvent* e) override;
     void mouseDoubleClickEvent(QMouseEvent* e) override;
@@ -74,6 +80,11 @@ protected:
 private:
     friend class CueDelegate;
     void dropTarget(const QPoint& pos, int& before, QString& block) const;
+    void updateDropMarker(const QPoint& pos);
+    // Onde vai cair o que se está a arrastar: linha entre cues ou cabeçalho de bloco.
+    int dropLineY_ = -1;
+    int dropLineX_ = 0;
+    QRect dropHeader_;
     MediaCache* media_;
     const vthost::Project* project_ = nullptr;
     int playing_ = -1;

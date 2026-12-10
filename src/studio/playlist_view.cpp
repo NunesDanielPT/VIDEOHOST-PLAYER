@@ -8,6 +8,8 @@
 #include "media_cache.h"
 
 #include <QContextMenuEvent>
+#include <QDrag>
+#include <QItemSelectionModel>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QFileInfo>
@@ -16,6 +18,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <QSet>
 #include <QUrl>
 
 #include <algorithm>
@@ -164,11 +167,12 @@ void paintCueIcon(QPainter* p, const QRectF& r, CueIcon icon, bool on) {
 
 PlaylistView::PlaylistView(MediaCache* media, QWidget* parent) : QListWidget(parent), media_(media) {
     setItemDelegate(new CueDelegate(this));
-    setSelectionMode(QAbstractItemView::SingleSelection);
+    // Como no Explorador: Ctrl+clique junta / tira, Shift+clique escolhe um intervalo, Ctrl+A todos.
+    setSelectionMode(QAbstractItemView::ExtendedSelection);
     setDragEnabled(true);
     setAcceptDrops(true);
     viewport()->setAcceptDrops(true);
-    setDropIndicatorShown(true);
+    setDropIndicatorShown(false); // desenhamos o nosso (linha azul bem visível)
     setDragDropMode(QAbstractItemView::DragDrop);
     setDefaultDropAction(Qt::MoveAction);
     setUniformItemSizes(false); // cabeçalhos de bloco são mais baixos
@@ -183,6 +187,9 @@ void PlaylistView::setProject(const Project* project) {
     QString selId;
     if (sel >= 0 && currentItem()) selId = currentItem()->data(Qt::UserRole).toString();
     const QString selBlock = sel < 0 ? selectedBlock() : QString();
+    QSet<QString> selIds;
+    for (QListWidgetItem* it : selectedItems())
+        if (it->data(kKindRole).toInt() == 0) selIds.insert(it->data(Qt::UserRole).toString());
     const QSignalBlocker block(this);
     clear();
     if (!project_) return;
@@ -212,6 +219,7 @@ void PlaylistView::setProject(const Project* project) {
         it->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled);
         if (b && b->collapsed) it->setHidden(true);
         if (qs(q.id) == selId) setCurrentItem(it);
+        if (selIds.contains(qs(q.id))) it->setSelected(true);
     }
     // Blocos ainda sem cues: no fim (larga ficheiros no cabeçalho para os encher).
     for (const auto& b : project_->blocks)
@@ -272,8 +280,27 @@ int PlaylistView::selectedIndex() const { return cueAt(currentRow()); }
 void PlaylistView::selectIndex(int index) {
     const int row = rowOfCue(index);
     if (row < 0) return;
-    setCurrentRow(row);
+    setCurrentRow(row, QItemSelectionModel::ClearAndSelect);
     scrollToItem(item(row));
+}
+
+QList<int> PlaylistView::selectedCues() const {
+    QList<int> out;
+    for (QListWidgetItem* it : selectedItems())
+        if (it->data(kKindRole).toInt() == 0) out << it->data(kIndexRole).toInt();
+    if (out.isEmpty() && selectedIndex() >= 0) out << selectedIndex();
+    std::sort(out.begin(), out.end());
+    out.erase(std::unique(out.begin(), out.end()), out.end());
+    return out;
+}
+
+void PlaylistView::selectCues(const QList<int>& cues, int current) {
+    clearSelection();
+    const int cr = rowOfCue(current);
+    if (cr >= 0) setCurrentRow(cr, QItemSelectionModel::ClearAndSelect);
+    for (int c : cues)
+        if (const int r = rowOfCue(c); r >= 0) item(r)->setSelected(true);
+    if (cr >= 0) scrollToItem(item(cr));
 }
 
 double PlaylistView::startOf(int index) const {
@@ -300,12 +327,109 @@ void PlaylistView::dragMoveEvent(QDragMoveEvent* e) {
         return;
     }
     if (e->source() == this) {
-        QListWidget::dragMoveEvent(e); // indicador de onde vai cair
+        updateDropMarker(e->position().toPoint());
         e->setDropAction(Qt::MoveAction);
         e->accept();
         return;
     }
     e->ignore();
+}
+
+void PlaylistView::updateDropMarker(const QPoint& pos) {
+    // Mesmo cálculo que o drop: linha entre duas cues (ou cabeçalho de bloco iluminado).
+    dropLineY_ = -1;
+    dropHeader_ = QRect();
+    const int row = indexAt(pos).row();
+    if (row >= 0 && !blockAt(row).isEmpty()) {
+        dropHeader_ = visualItemRect(item(row)).adjusted(1, 1, -2, -2);
+    } else if (row >= 0) {
+        const QRect r = visualItemRect(item(row));
+        dropLineY_ = pos.y() > r.center().y() ? r.bottom() + 1 : r.top();
+        dropLineX_ = r.left() + item(row)->data(kIndentRole).toInt();
+    } else {
+        // Abaixo de tudo: depois da última linha visível.
+        int y = 0;
+        for (int r = count() - 1; r >= 0; --r)
+            if (!item(r)->isHidden()) {
+                y = visualItemRect(item(r)).bottom() + 1;
+                break;
+            }
+        dropLineY_ = y;
+        dropLineX_ = 0;
+    }
+    viewport()->update();
+}
+
+void PlaylistView::dragLeaveEvent(QDragLeaveEvent* e) {
+    dropLineY_ = -1;
+    dropHeader_ = QRect();
+    viewport()->update();
+    QListWidget::dragLeaveEvent(e);
+}
+
+void PlaylistView::paintEvent(QPaintEvent* e) {
+    QListWidget::paintEvent(e);
+    if (dropLineY_ < 0 && dropHeader_.isNull()) return;
+    QPainter p(viewport());
+    p.setRenderHint(QPainter::Antialiasing);
+    const QColor blue(40, 160, 255);
+    if (!dropHeader_.isNull()) {
+        p.setPen(QPen(blue, 2));
+        p.setBrush(QColor(40, 160, 255, 50));
+        p.drawRoundedRect(dropHeader_, 4, 4);
+        return;
+    }
+    const int x0 = dropLineX_ + 4, x1 = viewport()->width() - 6;
+    p.setPen(Qt::NoPen);
+    p.setBrush(blue);
+    p.drawRoundedRect(QRectF(x0, dropLineY_ - 2, x1 - x0, 4), 2, 2);
+    p.drawEllipse(QPointF(x0, dropLineY_), 5, 5);
+    p.drawEllipse(QPointF(x1, dropLineY_), 5, 5);
+}
+
+void PlaylistView::startDrag(Qt::DropActions) {
+    const QList<int> cues = selectedCues();
+    if (!editable_ || !project_ || cues.isEmpty()) return;
+    // Etiqueta que segue o rato: nome do vídeo (ou quantos são) com a miniatura.
+    const Cue& first = project_->cues[static_cast<std::size_t>(cues.front())];
+    const QString text = cues.size() == 1 ? qs(first.displayName()) : tr("%1 videos").arg(cues.size());
+    QFont f = font();
+    f.setBold(true);
+    f.setPixelSize(13);
+    const QFontMetrics fm(f);
+    const QImage thumb = media_->info(qs(first.path)).thumb;
+    const int tw = thumb.isNull() ? 0 : 64;
+    const int w = std::min(360, fm.horizontalAdvance(text) + tw + 34), h = 44;
+    const qreal dpr = devicePixelRatioF();
+    QPixmap pm(QSize(w, h) * dpr);
+    pm.setDevicePixelRatio(dpr);
+    pm.fill(Qt::transparent);
+    {
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(QPen(QColor(40, 160, 255), 2));
+        p.setBrush(QColor(30, 30, 30, 235));
+        p.drawRoundedRect(QRectF(1, 1, w - 2, h - 2), 6, 6);
+        if (cues.size() > 1) { // "pilha" atrás quando são vários
+            p.setPen(QPen(QColor(40, 160, 255, 120), 1));
+            p.drawLine(QPointF(6, h - 1), QPointF(w - 6, h - 1));
+        }
+        if (tw > 0) p.drawImage(QRect(8, 6, tw - 6, h - 12), thumb);
+        p.setFont(f);
+        p.setPen(Qt::white);
+        p.drawText(QRect(8 + tw, 0, w - 16 - tw, h), Qt::AlignVCenter | Qt::AlignLeft,
+                   fm.elidedText(text, Qt::ElideMiddle, w - 16 - tw));
+    }
+    auto* mime = new QMimeData;
+    mime->setData(QStringLiteral("application/x-videohost-cues"), QByteArray::number(cues.size()));
+    auto* drag = new QDrag(this);
+    drag->setMimeData(mime);
+    drag->setPixmap(pm);
+    drag->setHotSpot(QPoint(20, h / 2));
+    drag->exec(Qt::MoveAction);
+    dropLineY_ = -1;
+    dropHeader_ = QRect();
+    viewport()->update();
 }
 
 void PlaylistView::dropTarget(const QPoint& pos, int& before, QString& block) const {
@@ -341,11 +465,14 @@ void PlaylistView::dropEvent(QDropEvent* e) {
         return;
     }
     if (e->source() == this) {
-        const int from = selectedIndex();
+        const QList<int> from = selectedCues();
+        dropLineY_ = -1;
+        dropHeader_ = QRect();
+        viewport()->update();
         // Não deixa o QListWidget mexer nas linhas: o projecto é que manda.
         e->setDropAction(Qt::IgnoreAction);
         e->accept();
-        if (from >= 0) emit cueDropped(from, before, block);
+        if (!from.isEmpty()) emit cuesDropped(from, before, block);
         return;
     }
     e->ignore();
@@ -418,8 +545,8 @@ void PlaylistView::keyPressEvent(QKeyEvent* e) {
             return;
         }
     }
-    if ((e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) && selectedIndex() >= 0 && editable_) {
-        emit deleteRequested(selectedIndex());
+    if ((e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) && editable_) {
+        if (const QList<int> sel = selectedCues(); !sel.isEmpty()) emit deleteRequested(sel);
         return;
     }
     QListWidget::keyPressEvent(e);
@@ -444,7 +571,10 @@ void PlaylistView::mouseDoubleClickEvent(QMouseEvent* e) {
 
 void PlaylistView::contextMenuEvent(QContextMenuEvent* e) {
     const QModelIndex idx = indexAt(e->pos());
-    if (idx.isValid()) setCurrentRow(idx.row());
+    // Clique direito numa cue já selecionada mantém a seleção múltipla.
+    if (idx.isValid())
+        setCurrentRow(idx.row(), item(idx.row())->isSelected() ? QItemSelectionModel::NoUpdate
+                                                               : QItemSelectionModel::ClearAndSelect);
     if (idx.isValid() && !blockAt(idx.row()).isEmpty()) {
         emit blockMenuRequested(blockAt(idx.row()), e->globalPos());
         return;

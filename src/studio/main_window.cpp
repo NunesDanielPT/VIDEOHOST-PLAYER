@@ -478,10 +478,10 @@ void MainWindow::buildUi() {
     connect(playlist_, &PlaylistView::filesDropped, this, [this](int before, const QStringList& files, const QString& block) {
         addFiles(before, files, block);
     });
-    connect(playlist_, &PlaylistView::cueDropped, this, &MainWindow::dropCue);
+    connect(playlist_, &PlaylistView::cuesDropped, this, &MainWindow::dropCues);
     connect(playlist_, &PlaylistView::blockToggleRequested, this, &MainWindow::toggleBlock);
     connect(playlist_, &PlaylistView::blockMenuRequested, this, &MainWindow::showBlockMenu);
-    connect(playlist_, &PlaylistView::deleteRequested, this, &MainWindow::deleteCue);
+    connect(playlist_, &PlaylistView::deleteRequested, this, &MainWindow::deleteCues);
     connect(playlist_, &PlaylistView::contextMenuRequested, this, &MainWindow::showCueMenu);
     connect(playlist_, &PlaylistView::thumbnailRequested, this, [this](int) { thumbnailFromPlayhead(); });
     connect(playlist_, &PlaylistView::armClicked, this, [this](int i) {
@@ -624,7 +624,7 @@ void MainWindow::buildMenus() {
                  << edit->addAction(tr("Thumbnail from the playing position"), QKeySequence(Qt::CTRL | Qt::Key_P), this,
                                     [this] { thumbnailFromPlayhead(); })
                  << edit->addAction(tr("Replace file..."), this, [this] { replaceFile(selectedCue()); })
-                 << edit->addAction(tr("Delete cue"), this, [this] { deleteCue(selectedCue()); });
+                 << edit->addAction(tr("Delete cue"), this, [this] { deleteCues(playlist_->selectedCues()); });
 
     auto* play = menuBar()->addMenu(tr("&Playback"));
     // WindowShortcut: o ESPAÇO não é roubado quando se escreve num campo de texto.
@@ -1283,14 +1283,25 @@ void MainWindow::addFiles(int row, const QStringList& paths, const QString& bloc
     markChanged();
 }
 
-void MainWindow::deleteCue(int index) {
-    if (showMode_ || index < 0 || index >= static_cast<int>(project_.cues.size())) return;
-    const std::string id = project_.cues[static_cast<std::size_t>(index)].id;
-    project_.cues.erase(project_.cues.begin() + index);
+void MainWindow::deleteCue(int index) { deleteCues({index}); }
+
+void MainWindow::deleteCues(const QList<int>& indices) {
+    const int n = static_cast<int>(project_.cues.size());
+    std::vector<int> del;
+    for (int i : indices)
+        if (i >= 0 && i < n) del.push_back(i);
+    if (showMode_ || del.empty()) return;
+    std::sort(del.begin(), del.end());
+    del.erase(std::unique(del.begin(), del.end()), del.end());
+    std::set<std::string> ids;
+    for (auto it = del.rbegin(); it != del.rend(); ++it) {
+        ids.insert(project_.cues[static_cast<std::size_t>(*it)].id);
+        project_.cues.erase(project_.cues.begin() + *it);
+    }
     for (auto& q : project_.cues)
-        if (q.gotoCue == id) q.gotoCue.clear();
+        if (ids.count(q.gotoCue)) q.gotoCue.clear();
     refreshPlaylist();
-    playlist_->selectIndex(std::min(index, static_cast<int>(project_.cues.size()) - 1));
+    playlist_->selectIndex(std::min(del.front(), static_cast<int>(project_.cues.size()) - 1));
     markChanged();
 }
 
@@ -1319,25 +1330,43 @@ void MainWindow::moveCue(int from, int to) {
     markChanged();
 }
 
-void MainWindow::dropCue(int from, int before, const QString& block) {
+void MainWindow::dropCue(int from, int before, const QString& block) { dropCues({from}, before, block); }
+
+void MainWindow::dropCues(const QList<int>& from, int before, const QString& block) {
     const int n = static_cast<int>(project_.cues.size());
-    if (showMode_ || from < 0 || from >= n) return;
+    std::vector<int> moving;
+    for (int i : from)
+        if (i >= 0 && i < n) moving.push_back(i);
+    if (showMode_ || moving.empty()) return;
+    std::sort(moving.begin(), moving.end());
+    moving.erase(std::unique(moving.begin(), moving.end()), moving.end());
     before = std::clamp(before, 0, n);
-    Cue q = std::move(project_.cues[static_cast<std::size_t>(from)]);
     const std::string blk = project_.findBlock(block.toStdString()) ? block.toStdString() : std::string();
-    const bool same = q.block == blk && (before == from || before == from + 1);
-    if (same) {
-        project_.cues[static_cast<std::size_t>(from)] = std::move(q);
+    // Nada muda: uma só cue largada no mesmo sítio e no mesmo bloco.
+    if (moving.size() == 1 && project_.cues[static_cast<std::size_t>(moving.front())].block == blk &&
+        (before == moving.front() || before == moving.front() + 1))
         return;
+    // Tira as cues (mantendo a ordem entre elas) e volta a pô-las juntas no sítio do drop.
+    std::vector<Cue> taken;
+    std::vector<std::string> ids;
+    int at = before;
+    for (auto it = moving.rbegin(); it != moving.rend(); ++it) {
+        if (*it < before) --at;
+        taken.insert(taken.begin(), std::move(project_.cues[static_cast<std::size_t>(*it)]));
+        project_.cues.erase(project_.cues.begin() + *it);
     }
-    q.block = blk;
-    const std::string id = q.id;
-    project_.cues.erase(project_.cues.begin() + from);
-    const int at = before > from ? before - 1 : before;
-    project_.cues.insert(project_.cues.begin() + at, std::move(q));
+    at = std::clamp(at, 0, static_cast<int>(project_.cues.size()));
+    for (Cue& q : taken) {
+        q.block = blk;
+        ids.push_back(q.id);
+    }
+    project_.cues.insert(project_.cues.begin() + at, std::make_move_iterator(taken.begin()),
+                         std::make_move_iterator(taken.end()));
     project_.normalizeBlocks();
     refreshPlaylist();
-    playlist_->selectIndex(project_.cueIndex(id));
+    QList<int> sel;
+    for (const auto& id : ids) sel << project_.cueIndex(id);
+    playlist_->selectCues(sel, sel.isEmpty() ? -1 : sel.front());
     markChanged();
 }
 
@@ -1528,6 +1557,10 @@ void MainWindow::onIconClicked(int index, CueIcon icon, const QPoint& globalPos)
 void MainWindow::showCueMenu(int index, const QPoint& globalPos) {
     QMenu menu(this);
     const bool valid = index >= 0 && index < static_cast<int>(project_.cues.size());
+    // Várias selecionadas (e o clique foi numa delas): bloco, cor e apagar valem para todas.
+    QList<int> targets = playlist_->selectedCues();
+    if (!valid || !targets.contains(index)) targets = {index};
+    const int many = static_cast<int>(targets.size());
     if (valid) {
         menu.addAction(tr("Play"), this, [this, index] { playCue(index); });
         menu.addAction(tr("Cue (ready, paused on the first frame)"), this, [this, index] {
@@ -1570,27 +1603,36 @@ void MainWindow::showCueMenu(int index, const QPoint& globalPos) {
         // Blocos
         auto* blocks = menu.addMenu(tr("Block"));
         edit << blocks->menuAction();
-        blocks->addAction(tr("New block with this video"), this, [this, index] { newBlock(index); });
+        if (many > 1)
+            blocks->addAction(tr("New block with these %1 videos").arg(many), this, [this, targets] {
+                Block b;
+                b.id = project_.newBlockId();
+                b.name = tr("Block %1").arg(project_.blocks.size() + 1).toStdString();
+                project_.blocks.push_back(b);
+                dropCues(targets, targets.front(), qs(b.id)); // junta-as onde está a primeira
+            });
+        else
+            blocks->addAction(tr("New block with this video"), this, [this, index] { newBlock(index); });
         const std::string cur = project_.cues[static_cast<std::size_t>(index)].block;
         if (!project_.blocks.empty()) blocks->addSeparator();
         for (const auto& b : project_.blocks) {
             const std::string bid = b.id;
-            auto* a = blocks->addAction(b.name.empty() ? qs(b.id) : qs(b.name), this, [this, index, bid] {
+            auto* a = blocks->addAction(b.name.empty() ? qs(b.id) : qs(b.name), this, [this, targets, bid] {
                 // Vai para o fim do bloco (bloco vazio: fim da lista).
                 int last = -1;
                 for (int k = 0; k < static_cast<int>(project_.cues.size()); ++k)
-                    if (project_.cues[static_cast<std::size_t>(k)].block == bid) last = k;
-                dropCue(index, last >= 0 ? last + 1 : static_cast<int>(project_.cues.size()), qs(bid));
+                    if (project_.cues[static_cast<std::size_t>(k)].block == bid && !targets.contains(k)) last = k;
+                dropCues(targets, last >= 0 ? last + 1 : static_cast<int>(project_.cues.size()), qs(bid));
             });
             a->setCheckable(true);
             a->setChecked(cur == bid);
         }
-        if (!cur.empty()) blocks->addAction(tr("Out of the block"), this, [this, index] {
+        if (!cur.empty()) blocks->addAction(tr("Out of the block"), this, [this, index, targets] {
             int last = -1;
             const std::string bid = project_.cues[static_cast<std::size_t>(index)].block;
             for (int k = 0; k < static_cast<int>(project_.cues.size()); ++k)
                 if (project_.cues[static_cast<std::size_t>(k)].block == bid) last = k;
-            dropCue(index, last + 1, QString());
+            dropCues(targets, last + 1, QString());
         });
         auto* colors = menu.addMenu(tr("Color"));
         edit << colors->menuAction();
@@ -1599,15 +1641,17 @@ void MainWindow::showCueMenu(int index, const QPoint& globalPos) {
                                                          {"purple", tr("Purple")}, {"pink", tr("Pink")}};
         for (const auto& [key, label] : names) {
             const std::string k = key;
-            colors->addAction(label, this, [this, index, k] {
-                project_.cues[static_cast<std::size_t>(index)].color = k;
+            colors->addAction(label, this, [this, targets, k] {
+                for (int t : targets)
+                    if (t >= 0 && t < static_cast<int>(project_.cues.size())) project_.cues[static_cast<std::size_t>(t)].color = k;
                 playlist_->refresh();
                 markChanged();
                 updateSelection();
             });
         }
         menu.addSeparator();
-        edit << menu.addAction(tr("Delete"), this, [this, index] { deleteCue(index); });
+        edit << menu.addAction(many > 1 ? tr("Delete %1 videos").arg(many) : tr("Delete"), this,
+                               [this, targets] { deleteCues(targets); });
     }
     for (QAction* a : edit) a->setEnabled(!showMode_);
     menu.exec(globalPos);

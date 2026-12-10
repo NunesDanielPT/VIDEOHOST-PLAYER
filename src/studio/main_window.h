@@ -74,9 +74,11 @@ private:
     void addMedia();
     void addFiles(int row, const QStringList& paths, const QString& block = QString());
     void deleteCue(int index);
+    void deleteCues(const QList<int>& indices);
     void duplicateCue(int index);
     void moveCue(int from, int to);
     void dropCue(int from, int before, const QString& block);
+    void dropCues(const QList<int>& from, int before, const QString& block);
     // Blocos
     void newBlock(int withCue);           // cria um bloco (com essa cue, ou vazio se -1)
     void showBlockMenu(const QString& block, const QPoint& globalPos);

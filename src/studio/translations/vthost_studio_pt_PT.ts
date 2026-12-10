@@ -606,6 +606,10 @@
         <translation>Apagar</translation>
     </message>
     <message>
+        <source>Delete %1 videos</source>
+        <translation>Apagar %1 vídeos</translation>
+    </message>
+    <message>
         <source>Delete cue</source>
         <translation>Apagar cue</translation>
     </message>
@@ -724,6 +728,10 @@
     <message>
         <source>New block (Ctrl+B): groups videos; drop files on it, loop it, pause at its end</source>
         <translation>Novo bloco (Ctrl+B): agrupa vídeos; largue ficheiros nele, ponha em loop, pausa no fim</translation>
+    </message>
+    <message>
+        <source>New block with these %1 videos</source>
+        <translation>Novo bloco com estes %1 vídeos</translation>
     </message>
     <message>
         <source>New block with this video</source>
@@ -1254,6 +1262,10 @@
         <translation>%1 vídeo(s)</translation>
     </message>
     <message>
+        <source>%1 videos</source>
+        <translation>%1 vídeos</translation>
+    </message>
+    <message>
         <source>BLOCK</source>
         <translation>BLOCO</translation>
     </message>
@@ -1476,6 +1488,10 @@
         <translation>Procurar atualizações agora</translation>
     </message>
     <message>
+        <source>Click the first, %1 + click the last</source>
+        <translation>Clicar no primeiro, %1 + clique no último</translation>
+    </message>
+    <message>
         <source>Closing VIDEOHOST PLAYER stops the engine and all the outputs. If the program crashes, the engine keeps the show running.</source>
         <translation>Fechar o VIDEOHOST PLAYER pára o motor e todas as saídas. Se o programa cair, o motor mantém o show.</translation>
     </message>
@@ -1508,8 +1524,12 @@
         <translation>Criado por %1</translation>
     </message>
     <message>
-        <source>Delete the selected cue</source>
-        <translation>Apagar a cue selecionada</translation>
+        <source>Ctrl + click</source>
+        <translation>Ctrl + clique</translation>
+    </message>
+    <message>
+        <source>Delete the selected cues</source>
+        <translation>Apagar as cues selecionadas</translation>
     </message>
     <message>
         <source>Dissolve from image to image:</source>
@@ -1524,8 +1544,8 @@
         <translation>Arrastar do Explorador do Windows para a playlist</translation>
     </message>
     <message>
-        <source>Drag in the playlist</source>
-        <translation>Arrastar na playlist</translation>
+        <source>Drag in the playlist (blue line = where they go)</source>
+        <translation>Arrastar na playlist (a linha azul mostra onde ficam)</translation>
     </message>
     <message>
         <source>Drag the white markers on the waveform</source>
@@ -1756,8 +1776,8 @@
         <translation>Refazer</translation>
     </message>
     <message>
-        <source>Reorder cues</source>
-        <translation>Reordenar cues</translation>
+        <source>Reorder cues (one or several)</source>
+        <translation>Reordenar cues (uma ou várias)</translation>
     </message>
     <message>
         <source>SPACE plays/pauses. ENTER or double-click plays the selected cue. Without "pause at end", the playlist continues to the next cue (or to the "Goto" cue).</source>
@@ -1774,6 +1794,18 @@
     <message>
         <source>Saved device</source>
         <translation>Placa guardada</translation>
+    </message>
+    <message>
+        <source>Select a range of cues (e.g. 4 to 8)</source>
+        <translation>Selecionar um intervalo de cues (ex.: da 4 à 8)</translation>
+    </message>
+    <message>
+        <source>Select all cues</source>
+        <translation>Selecionar todas as cues</translation>
+    </message>
+    <message>
+        <source>Select several cues (one by one)</source>
+        <translation>Selecionar várias cues (uma a uma)</translation>
     </message>
     <message>
         <source>Select the cue on air automatically</source>

@@ -399,10 +399,13 @@ SettingsDialog::SettingsDialog(QWidget* parent, int initialTab, EngineClient* en
         row(gEdit, tr("Undo"), keys(QKeySequence(QKeySequence::Undo)));
         row(gEdit, tr("Redo"), keys(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z)) + QStringLiteral("  /  ") +
                                    keys(QKeySequence(Qt::CTRL | Qt::Key_Y)));
-        row(gEdit, tr("Delete the selected cue"), keys(QKeySequence(Qt::Key_Delete)));
+        row(gEdit, tr("Select several cues (one by one)"), tr("Ctrl + click"));
+        row(gEdit, tr("Select a range of cues (e.g. 4 to 8)"), tr("Click the first, %1 + click the last").arg(shift));
+        row(gEdit, tr("Select all cues"), keys(QKeySequence(QKeySequence::SelectAll)));
+        row(gEdit, tr("Delete the selected cues"), keys(QKeySequence(Qt::Key_Delete)));
         row(gEdit, tr("Duplicate the selected cue"), keys(QKeySequence(Qt::CTRL | Qt::Key_D)));
         row(gEdit, tr("Outputs"), keys(QKeySequence(Qt::CTRL | Qt::Key_Semicolon)));
-        row(gEdit, tr("Reorder cues"), tr("Drag in the playlist"));
+        row(gEdit, tr("Reorder cues (one or several)"), tr("Drag in the playlist (blue line = where they go)"));
         row(gEdit, tr("Add files"), tr("Drag from Windows Explorer into the playlist"));
         row(gEdit, tr("Set In / Out"), tr("Drag the white markers on the waveform"));
 

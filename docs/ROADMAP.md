@@ -91,6 +91,7 @@ Referência funcional: até à 0.6, media servers como o Millumin 5; desde a 0.7
 - [x] 0.15.2: preview deixa de ir a "sem sinal" quando a GPU vai atrasada (cópias GPU->CPU nunca reescritas antes de lidas; vale também para NDI/DSM); com o motor ligado o preview mantém a última imagem com aviso
 - [x] 0.16.0: imagens sem tempo por omissão (ficam no ar até ao próximo GO; o relógio e a timeline não andam), etiqueta IMAGEM na playlist, countdown/Companion/página web mostram IMAGEM
 - [x] 0.16.1: dissolve automático de imagem para imagem (Definições → Playlist, 0,5 s por omissão); cortes e dissolves já não passam por negro enquanto o ficheiro seguinte abre
+- [x] 0.17.0: seleção múltipla na playlist (Ctrl+clique, Shift+clique, Ctrl+A), arrastar várias cues de uma vez com linha azul e etiqueta, apagar / cor / bloco para várias
 - [x] 0.7.2: atualizações como no MapSim (janela com as novidades de cada versão, progresso, aviso no rodapé, procura de 30 em 30 min); notas das releases geradas pela CI
 - [x] 0.7.1: miniatura escolhida (botão da câmara / Ctrl+P na cue a tocar), miniatura automática evita frames pretos, ícones de transporte claros, ESPAÇO arranca a cue selecionada
 - [ ] Seleção de várias cues para alterar em conjunto
