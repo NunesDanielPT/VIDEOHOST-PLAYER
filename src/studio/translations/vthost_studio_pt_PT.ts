@@ -1310,10 +1310,6 @@
         <translation>IMAGEM</translation>
     </message>
     <message>
-        <source>Image on air</source>
-        <translation>Imagem no ar</translation>
-    </message>
-    <message>
         <source>LOOP</source>
         <translation>LOOP</translation>
     </message>
@@ -1328,6 +1324,10 @@
     <message>
         <source>No time — stays until the next GO</source>
         <translation>Sem tempo — fica até ao próximo GO</translation>
+    </message>
+    <message>
+        <source>ON AIR</source>
+        <translation>NO AR</translation>
     </message>
     <message>
         <source>Pause at end: holds the last frame</source>
