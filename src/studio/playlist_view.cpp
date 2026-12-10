@@ -618,6 +618,22 @@ void CueDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QMod
         p->setFont(bold);
         nameRight = tagRect.left() - 6;
     }
+    if (playing && view_->playingState_ == QStringLiteral("image")) {
+        // Imagem no ar: etiqueta vermelha fixa (tipo tally), ao lado da etiqueta IMAGEM.
+        QFont tf = bold;
+        tf.setPixelSize(10);
+        const QString tag = PlaylistView::tr("ON AIR");
+        const int tw = QFontMetrics(tf).horizontalAdvance(tag) + 12;
+        const QRect tagRect(nameRight - tw, r.top() + 7, tw, 16);
+        p->setPen(Qt::NoPen);
+        p->setBrush(QColor(220, 45, 45));
+        p->drawRoundedRect(tagRect, 3, 3);
+        p->setFont(tf);
+        p->setPen(Qt::white);
+        p->drawText(tagRect, Qt::AlignCenter, tag);
+        p->setFont(bold);
+        nameRight = tagRect.left() - 6;
+    }
     if (playing && !(image && !timedImage)) {
         // Linha do nome como uma pequena timeline: vai enchendo à medida que o vídeo avança,
         // para se ver o estado mesmo sem o vídeo selecionado.
@@ -703,13 +719,13 @@ void CueDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QMod
     if (q.speed != 1.0) line += QStringLiteral("    %1%").arg(q.speed * 100.0, 0, 'f', 0);
     p->setPen(QColor(150, 150, 150));
     p->drawText(QRect(x, r.top() + 30, r.width() - kInfoX - 10, 18), Qt::AlignLeft | Qt::AlignVCenter, line);
-    if (playing && !view_->playingState_.isEmpty() && view_->playingState_ != QStringLiteral("playing")) {
+    if (playing && !view_->playingState_.isEmpty() && view_->playingState_ != QStringLiteral("playing") &&
+        view_->playingState_ != QStringLiteral("image")) { // imagem no ar: etiqueta ON AIR na linha do nome
         p->setPen(kBlue);
         p->drawText(QRect(x, r.top() + 44, r.width() - kInfoX - 10, 16), Qt::AlignLeft | Qt::AlignVCenter,
                     view_->playingState_ == QStringLiteral("paused")  ? PlaylistView::tr("Paused")
                     : view_->playingState_ == QStringLiteral("ended") ? PlaylistView::tr("Holding last frame")
                     : view_->playingState_ == QStringLiteral("loading") ? PlaylistView::tr("Loading...")
-                    : view_->playingState_ == QStringLiteral("image")   ? PlaylistView::tr("Image on air")
                                                                         : view_->playingState_);
     }
 

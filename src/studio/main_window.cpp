@@ -335,7 +335,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         const double head = q && selectedCue() == idx && c.active && !c.still ? playingMediaTime() : -1.0;
         waveform_->setPlayhead(head);
         inspector_->setPlayhead(head);
-        if (q && c.active && c.still) playlist_->setPlaying(idx, 0.0, QStringLiteral("image"));
+        if (q && c.active && c.still) {
+            // Imagem: o estado vem do motor ("playing" passa a "image"); pausa, fades etc. ficam como estão.
+            // Usar sempre a mesma regra que em applyStatus, senão a etiqueta alterna e pisca.
+            const QString st = playlist_->playingState();
+            playlist_->setPlaying(idx, 0.0, st.isEmpty() || st == QStringLiteral("playing") ? QStringLiteral("image") : st);
+        }
         else if (q && c.active && c.duration > 0.0) playlist_->setPlaying(idx, std::clamp(c.elapsed / c.duration, 0.0, 1.0), qs(c.state));
     });
     uiTimer_.start();
@@ -1880,7 +1885,11 @@ void MainWindow::onEngineStatus() {
     countdownClock_.restart();
     refreshCountdown();
     if (playingCue_ != previous && playingCue_ >= 0 && prefs::selectionFollowsPlayback()) playlist_->selectIndex(playingCue_);
-    playlist_->setPlaying(playingCue_, countdown_.duration > 0.0 ? countdown_.elapsed / countdown_.duration : 0.0, qs(s.state));
+    // Imagem fixa no ar: o motor diz "playing", a lista mostra "image" (etiqueta ON AIR). A mesma regra
+    // que no uiTimer_, para os dois caminhos não alternarem o estado (era isso que fazia piscar).
+    QString listState = qs(s.state);
+    if (countdown_.active && countdown_.still && listState == QStringLiteral("playing")) listState = QStringLiteral("image");
+    playlist_->setPlaying(playingCue_, countdown_.duration > 0.0 ? countdown_.elapsed / countdown_.duration : 0.0, listState);
     followTallyPlayback(s);
     playBtn_->setIcon(transportIcon(s.state == "playing" ? TIcon::Pause : TIcon::Play, kBlue));
     if (playingCue_ >= 0 && playingCue_ < static_cast<int>(project_.cues.size())) {

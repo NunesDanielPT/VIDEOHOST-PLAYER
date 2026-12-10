@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(VTHOST
-    VERSION 0.16.1
+    VERSION 0.16.2
     DESCRIPTION "VTHOST - media server / video player para espetáculos"
     LANGUAGES CXX)
 
